@@ -144,6 +144,14 @@ import p141 from "./xiaomi-tokenplan.js";
 import p142 from "./xquik.js";
 import p143 from "./youcom.js";
 import p144 from "./zed.js";
+import p162 from "./sensenova-intl.js";
+import p163 from "./synthetic.js";
+import p164 from "./opendesign-go.js";
+import p165 from "./deeprelay.js";
+import p166 from "./qwencloud.js";
+import p167 from "./desearch.js";
+import p168 from "./google-ai-plan.js";
+import p169 from "./chatgpt.js";
 export default [
   p0,
   p1,
@@ -290,4 +298,12 @@ export default [
   p142,
   p143,
   p144,
+  p162,
+  p163,
+  p164,
+  p165,
+  p166,
+  p167,
+  p168,
+  p169,
 ];

@@ -94,7 +94,7 @@ function classifyEmptyCompletion(streamDiagnostics, diag, providerContentType) {
 /**
  * Determine which SSE transform stream to use based on provider/format.
  */
-function buildTransformStream({ provider, sourceFormat, targetFormat, userAgent, reqLogger, toolNameMap, customToolNames, model, connectionId, body, onStreamComplete, apiKey, credentials, onFirstContent, onProviderError }) {
+function buildTransformStream({ provider, sourceFormat, targetFormat, userAgent, reqLogger, toolNameMap, customToolNames, model, connectionId, body, onStreamComplete, onTerminal, apiKey, credentials }) {
   const isDroidCLI = userAgent?.toLowerCase().includes("droid") || userAgent?.toLowerCase().includes("codex-cli");
   // Responses-API providers (e.g. codex) emit Responses SSE → translate into client format
   const isResponsesProvider = PROVIDERS[provider]?.format === FORMATS.OPENAI_RESPONSES;
@@ -102,152 +102,31 @@ function buildTransformStream({ provider, sourceFormat, targetFormat, userAgent,
 
   if (needsCodexTranslation) {
     const codexTarget = CODEX_SOURCE_TO_TARGET[sourceFormat] || FORMATS.OPENAI;
-    return createSSETransformStreamWithLogger(FORMATS.OPENAI_RESPONSES, codexTarget, provider, reqLogger, toolNameMap, model, connectionId, body, onStreamComplete, apiKey, customToolNames, credentials, onFirstContent, onProviderError);
+    return createSSETransformStreamWithLogger(FORMATS.OPENAI_RESPONSES, codexTarget, provider, reqLogger, toolNameMap, model, connectionId, body, onStreamComplete, apiKey, customToolNames, credentials, onTerminal);
   }
 
   if (needsTranslation(targetFormat, sourceFormat)) {
-    return createSSETransformStreamWithLogger(targetFormat, sourceFormat, provider, reqLogger, toolNameMap, model, connectionId, body, onStreamComplete, apiKey, customToolNames, credentials, onFirstContent, onProviderError);
+    return createSSETransformStreamWithLogger(targetFormat, sourceFormat, provider, reqLogger, toolNameMap, model, connectionId, body, onStreamComplete, apiKey, customToolNames, credentials, onTerminal);
   }
 
   // The passthrough path has no format translation, so the fingerprint's tool
   // rename map (read -> read_client) has to be handed over explicitly —
   // otherwise the client receives a call to a tool it never declared (#4986).
-  return createPassthroughStreamWithLogger(provider, reqLogger, model, connectionId, body, onStreamComplete, apiKey, toolNameMap, onFirstContent, sourceFormat, onProviderError);
-}
-
-/**
- * Consume the transformed stream to detect empty vs non-empty.
- *
- * Waits for:
- * - onFirstContent signal (meaningful content detected by transform) → "content"
- * - stream ends without onFirstContent → "empty" (end-of-stream)
- * - timeout fires → "empty" (timeout)
- *
- * Buffers all chunks so they can be replayed to the client.
- */
-async function detectContent(transformedBody, timeoutMs, onFirstContentSignal, onProviderErrorSignal) {
-  const reader = transformedBody.getReader();
-  const buffered = [];
-  let settled = false;
-  let contentDetected = false;
-  let loopResolve;
-  const loopDone = new Promise((res) => { loopResolve = res; });
-
-  const result = await new Promise((resolve) => {
-    const timer = timeoutMs != null ? setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        resolve({ kind: "empty", reason: "timeout" });
-      }
-    }, timeoutMs) : null;
-
-    onFirstContentSignal.callback = () => {
-      contentDetected = true;
-      clearTimeout(timer);
-      if (!settled) {
-        settled = true;
-        resolve({ kind: "content" });
-      }
-    };
-
-    // Resolve as error immediately when upstream sends event: error — before committing HTTP 200
-    if (onProviderErrorSignal) {
-      onProviderErrorSignal.callback = (errorPayload) => {
-        clearTimeout(timer);
-        if (!settled) {
-          settled = true;
-          resolve({ kind: "error", errorPayload });
-        }
-      };
-    }
-
-    (async () => {
-      try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) {
-            clearTimeout(timer);
-            if (!settled) {
-              settled = true;
-              // If we buffered chunks but onFirstContent never fired (race condition:
-              // transform flush() completed before detectContent started), treat as content.
-              // The transform already filtered via hasValuableContent, so buffered chunks ARE valuable.
-              //
-              // Also treat a clean end-of-stream as content — a provider that sends [DONE]
-              // with no tokens is valid (e.g. empty completion). The onStreamComplete handler
-              // downstream checks for 0 tokens and handles that case separately.
-              // Only timeout is a true "empty stream" failure.
-              const r = { kind: "content" };
-              resolve(r);
-            }
-            break;
-          }
-          // Buffer the current chunk first, then check if we should stop buffering.
-          // This ensures we don't lose chunks that were enqueued before onFirstContent fired.
-          buffered.push(value);
-          // Stop buffering once content has been detected — buildReplayStream will
-          // continue reading the remainder directly from this reader.
-          if (settled) {
-            break;
-          }
-        }
-      } catch (err) {
-        clearTimeout(timer);
-        if (!settled) {
-          settled = true;
-          resolve({ kind: "empty", reason: `read-error: ${err.message}` });
-        }
-      } finally {
-        loopResolve();
-      }
-    })();
-  });
-
-  if (result.kind === "error" || (result.kind === "empty" && result.reason === "timeout")) {
-    // Closing the reader settles an in-flight read even if upstream never emits
-    // again after a terminal error or timeout. Do not await upstream cleanup.
-    const reason = result.kind === "error" ? "provider error before first content" : "timeout waiting for first content";
-    reader.cancel(reason).catch(() => {});
-  }
-
-  // Wait for the background loop to fully exit before returning the reader,
-  // so buildReplayStream has exclusive access with no concurrent reads.
-  await loopDone;
-
-  return { result, reader, buffered };
-}
-
-/**
- * Build a replay + remainder stream from buffered chunks + an ongoing reader.
- */
-function buildReplayStream(buffered, reader) {
-  return new ReadableStream({
-    async start(controller) {
-      for (const chunk of buffered) {
-        controller.enqueue(chunk);
-      }
-      try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) { controller.close(); break; }
-          controller.enqueue(value);
-        }
-      } catch (err) {
-        controller.error(err);
-      }
-    }
-  });
+  return createPassthroughStreamWithLogger(provider, reqLogger, model, connectionId, body, onStreamComplete, apiKey, toolNameMap, onTerminal);
 }
 
 /**
  * Handle streaming response — pipe provider SSE through transform stream to client.
  * Guards against empty streams by waiting for first content before committing.
  */
-export async function handleStreamingResponse({ providerResponse, provider, model, sourceFormat, targetFormat, userAgent, body, stream, translatedBody, finalBody, requestStartTime, connectionId, apiKey, clientRawRequest, onRequestSuccess, reqLogger, toolNameMap, customToolNames, streamController, onStreamComplete, streamDetailId, pxpipe, reqTag, log, credentials }) {
-  const onFirstContentSignal = { callback: null };
-  const onFirstContent = () => {
-    if (onFirstContentSignal.callback) onFirstContentSignal.callback();
-  };
+export async function handleStreamingResponse({ providerResponse, provider, model, sourceFormat, targetFormat, userAgent, body, stream, translatedBody, finalBody, requestStartTime, connectionId, apiKey, clientRawRequest, onRequestSuccess, reqLogger, toolNameMap, customToolNames, streamController, onStreamComplete, onTerminal, streamDetailId, pxpipe, reqTag, log, credentials }) {
+  if (onRequestSuccess) {
+    Promise.resolve()
+      .then(onRequestSuccess)
+      .catch(err => {
+        console.error("[ChatCore] onRequestSuccess failed:", err?.message || err);
+      });
+  }
 
   // When upstream returns HTML/text instead of SSE (e.g. Cloudflare 5xx error
   // page), piping it through the SSE transform stream causes Next.js
@@ -257,7 +136,13 @@ export async function handleStreamingResponse({ providerResponse, provider, mode
   // and clamped so untrusted upstream text never reaches the client verbatim
   // (the UI may render error.message as HTML).
   const upstreamContentType = (providerResponse.headers.get('content-type') || '').toLowerCase();
-  if (upstreamContentType && !upstreamContentType.includes('text/event-stream') && !upstreamContentType.includes('application/json')) {
+  // Ollama's native streaming protocol is NDJSON, not SSE (verified live:
+  // ollama.com/api/chat HTTP 200 application/x-ndjson with healthy token
+  // chunks). Only exempt ollama-family providers — other upstreams returning
+  // ndjson are still an anomaly and stay blocked like HTML error pages.
+  const isOllamaNdjson = upstreamContentType.includes('application/x-ndjson')
+    && PROVIDERS[provider]?.format === FORMATS.OLLAMA;
+  if (upstreamContentType && !isOllamaNdjson && !upstreamContentType.includes('text/event-stream') && !upstreamContentType.includes('application/json')) {
     const bodyText = await providerResponse.text().catch(() => '');
     const titleMatch = bodyText.match(/<title>([^<]+)<\/title>/i);
     const sanitizedTitle = (titleMatch?.[1] || '').replace(/<[^>]*>/g, '').replace(/[\r\n]+/g, ' ').trim().slice(0, 160);
@@ -276,30 +161,7 @@ export async function handleStreamingResponse({ providerResponse, provider, mode
     };
   }
 
-  // Create shared diagnostics context — threaded through the pipeline to the completion handler
-  const streamDiagnostics = createStreamDiagnostics();
-  const providerContentType = providerResponse.headers?.get?.("content-type") || null;
-  const providerStatus = providerResponse.status ?? null;
-
-  // Signal fired by the SSE transform when upstream sends event: error + data payload
-  const onProviderErrorSignal = { callback: null };
-  const onProviderError = (errorPayload) => {
-    if (onProviderErrorSignal.callback) onProviderErrorSignal.callback(errorPayload);
-  };
-
-  // Wrap onStreamComplete to inject pipeline diagnostics before the handler sees contentObj
-  const wrappedOnStreamComplete = (contentObj, usage, ttftAt) => {
-    if (contentObj) {
-      contentObj._streamDiagnostics = streamDiagnostics;
-      contentObj._streamMeta = { sourceFormat, targetFormat, providerStatus, providerContentType };
-    }
-    onStreamComplete(contentObj, usage, ttftAt);
-  };
-
-  const transformStream = buildTransformStream({
-    provider, sourceFormat, targetFormat, userAgent, reqLogger, toolNameMap, customToolNames, model, connectionId, body,
-    onStreamComplete: wrappedOnStreamComplete, apiKey, credentials, onFirstContent, onProviderError
-  });
+  const transformStream = buildTransformStream({ provider, sourceFormat, targetFormat, userAgent, reqLogger, toolNameMap, customToolNames, model, connectionId, body, onStreamComplete, onTerminal, apiKey, credentials });
 
   // Terminal bytes when the stream aborts after HTTP 200 was already sent, so the
   // client sees a real error instead of a silently truncated stream.

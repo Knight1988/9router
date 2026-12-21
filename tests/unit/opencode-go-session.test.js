@@ -147,3 +147,61 @@ describe("OpenCode Go x-opencode-session", () => {
     expect(headers["x-opencode-session"]).toBeUndefined();
   });
 });
+
+describe("chatCore provider session forwarding", () => {
+  it("passes the original provider session and client tool on initial and retry execution", () => {
+    const source = readFileSync(
+      fileURLToPath(new URL("../../open-sse/handlers/chatCore.js", import.meta.url)),
+      "utf8",
+    );
+    const calls = [...source.matchAll(/executor\.execute\(\{([\s\S]*?)\}\)/g)].map((match) => match[1]);
+
+    expect(calls).toHaveLength(2);
+    for (const call of calls) {
+      expect(call).toMatch(/providerSessionId:\s*sessionSeed/);
+      expect(call).toMatch(/\bclientTool\b/);
+    }
+  });
+});
+
+describe("upstream stop sequences", () => {
+  it.each([
+    ["opencode-go", "muse-ember-1.1-free", true],
+    ["opencode-go", "muse-ember-1.1-free(high)", true],
+    ["opencode-go", "glm-5.2", false],
+    ["openai", "muse-ember-1.1-free", false],
+  ])("handles stop for %s/%s", async (provider, model, rejectsStop) => {
+    const stop = ["</s>", "<|user|>"];
+    fetchMock.mockImplementationOnce(async (_url, request) => {
+      if (rejectsStop && Object.hasOwn(JSON.parse(request.body), "stop")) {
+        return Response.json({
+          type: "error",
+          error: {
+            type: "invalid_request_error",
+            message: "stop: Responses does not support stop sequences",
+          },
+        }, { status: 400 });
+      }
+      return Response.json({
+        object: "chat.completion",
+        choices: [{ index: 0, message: { role: "assistant", content: "hello" }, finish_reason: "stop" }],
+      });
+    });
+
+    const result = await getExecutor(provider).execute({
+      model,
+      body: { model, messages: [{ role: "user", content: "say hello" }], stop },
+      stream: false,
+      credentials: makeCredentials({ runtimeTransport: undefined }),
+    });
+
+    expect(result.response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [url, request] = fetchMock.mock.calls[0];
+    if (provider === "opencode-go") expect(url).toBe(TRANSPORTS[0].baseUrl);
+    const sent = JSON.parse(request.body);
+    expect(sent.messages).toEqual([{ role: "user", content: "say hello" }]);
+    if (rejectsStop) expect(sent).not.toHaveProperty("stop");
+    else expect(sent.stop).toEqual(stop);
+  });
+});

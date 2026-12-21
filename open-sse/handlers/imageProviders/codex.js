@@ -8,15 +8,20 @@ import { CODEX_CLI_VERSION } from "../../config/appConstants.js";
 const CODEX_RESPONSES_URL = PROVIDERS["codex"].baseUrl;
 // Codex OAuth image generation uses the native Images endpoint. The Responses
 // image_generation path has returned unsupported `complexity=medium` errors for
-// GPT Image models. Native has ignored explicit n/size/format controls,
-// so preserve Responses for those requests, edits, and older virtual models.
+// GPT Image models, for edits too. Reference-image requests go to the native
+// Images edits endpoint, the same one Codex CLI uses. Native has ignored explicit
+// n/size/format controls, so preserve Responses for those requests and older virtual models.
 const CODEX_IMAGES_GENERATIONS_URL = PROVIDER_MEDIA.codex.imageConfig.baseUrl;
+const CODEX_IMAGES_EDITS_URL = CODEX_IMAGES_GENERATIONS_URL.replace(/\/generations$/, "/edits");
 const CODEX_USER_AGENT = `codex_cli_rs/${CODEX_CLI_VERSION}`;
 const CODEX_ORIGINATOR = "codex_cli_rs";
 const CODEX_MODEL_SUFFIX = "-image";
 const CODEX_REF_DETAIL = "high";
-// Only drives the image_generation tool call; any chat model on the plan works as host.
+// Only drives the image_generation tool call. Some ChatGPT accounts reject gpt-6-sol
+// ("model is not supported when using Codex with a ChatGPT account"), so retry once on gpt-5.6-terra.
 const CODEX_IMAGES_MAIN_MODEL = "gpt-6-sol";
+const CODEX_IMAGES_FALLBACK_MAIN_MODEL = "gpt-5.6-terra";
+const CODEX_MODEL_UNSUPPORTED_RE = /model is not supported when using Codex/i;
 const CODEX_TOOL_IMAGE_MODELS = new Set([
   "gpt-image-1.5",
   "gpt-image-2",
@@ -67,18 +72,46 @@ function hasImageRefs(body) {
   return Boolean(body?.image || (Array.isArray(body?.images) && body.images.length > 0));
 }
 
-function shouldUseNativeGeneration(model, body = {}) {
+function hasNativeOutputControls(model, body) {
   // Native Codex has been observed returning one auto-sized PNG even when n,
   // size, or output_format requests something else. Do not silently reroute
   // those requests to a transport that cannot honor their output controls.
   return CODEX_TOOL_IMAGE_MODELS.has(model)
-    && !hasImageRefs(body)
     && (body.n == null || body.n === 1)
     && (!body.size || body.size === "auto")
     && (!body.output_format || body.output_format.toLowerCase() === "png")
     && (!body.background || ["auto", "opaque"].includes(body.background))
     && (!body.quality || ["auto", "low", "medium", "high"].includes(body.quality))
     && body.output_compression == null;
+}
+
+function shouldUseNativeGeneration(model, body = {}) {
+  return !hasImageRefs(body) && hasNativeOutputControls(model, body);
+}
+
+function shouldUseNativeEdit(model, body = {}) {
+  return hasImageRefs(body) && hasNativeOutputControls(model, body);
+}
+
+function collectImageRefs(body) {
+  const refs = [];
+  if (Array.isArray(body.images)) body.images.forEach((i) => { const u = toDataUrl(i); if (u) refs.push(u); });
+  const single = toDataUrl(body.image);
+  if (single) refs.push(single);
+  return refs;
+}
+
+// Same shape as Codex CLI's ImageEditRequest (codex-rs/codex-api/src/images.rs).
+function buildNativeEditBody(model, body) {
+  return {
+    model,
+    prompt: body.prompt,
+    images: collectImageRefs(body).map((image_url) => ({ image_url })),
+    n: 1,
+    size: "auto",
+    quality: body.quality || "auto",
+    background: body.background || "auto",
+  };
 }
 
 function buildNativeGenerationBody(model, body) {
@@ -122,7 +155,7 @@ function extractStreamError(data) {
   return null;
 }
 
-function normalizeResponsesUsage(raw) {
+function readImageUsage(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const input = raw.input_tokens ?? raw.prompt_tokens;
   const output = raw.output_tokens ?? raw.completion_tokens;
@@ -137,7 +170,11 @@ function normalizeResponsesUsage(raw) {
   const reasoning = raw.output_tokens_details?.reasoning_tokens ?? raw.completion_tokens_details?.reasoning_tokens;
   if (Number.isSafeInteger(cached) && cached >= 0) usage.cached_tokens = cached;
   if (Number.isSafeInteger(reasoning) && reasoning >= 0) usage.reasoning_tokens = reasoning;
-  return usage;
+  return { reported: raw, tokens: usage };
+}
+
+function imageResult(created, data, usage) {
+  return { created, data, ...(usage ? { usage: usage.reported } : {}) };
 }
 
 function nativeImageSseResponse(result) {
@@ -239,7 +276,8 @@ async function parseStream(response, log, callbacks = {}) {
         if ((eventName === "response.completed" || eventName === "response.done") && dataStr) {
           try {
             const data = JSON.parse(dataStr);
-            usage = normalizeResponsesUsage(data?.response?.usage ?? data?.usage) || usage;
+            // These counters describe the Responses request for virtual image models.
+            usage = readImageUsage(data?.response?.usage ?? data?.usage) || usage;
             for (const item of data?.response?.output || data?.output || []) {
               if (item?.type === "image_generation_call" && item.result) imageB64 = item.result;
             }
@@ -275,9 +313,9 @@ function buildSseResponse(providerResponse, log, onSuccess, onUsage) {
         if (!b64) {
           send("error", { message: upstreamError || "Codex completed without an image. No upstream image result was provided." });
         } else {
-          if (usage && onUsage) await onUsage(usage);
+          if (usage && onUsage) await onUsage(usage.tokens);
           if (onSuccess) await onSuccess();
-          send("done", { created: nowSec(), data: [{ b64_json: b64 }] });
+          send("done", imageResult(nowSec(), [{ b64_json: b64 }], usage));
         }
       } catch (err) {
         send("error", {
@@ -308,9 +346,11 @@ export default {
   // (upstream returns 400 "Tool choice 'image_generation' must be specified with 'tools' parameter").
   // Unknown plan is allowed so accounts without plan claims keep working.
   canUseCredentials: (creds) => resolveChatgptPlanType(creds) !== "free",
-  buildUrl: (model, creds, body) => shouldUseNativeGeneration(model, body)
-    ? CODEX_IMAGES_GENERATIONS_URL
-    : CODEX_RESPONSES_URL,
+  buildUrl: (model, creds, body) => {
+    if (shouldUseNativeGeneration(model, body)) return CODEX_IMAGES_GENERATIONS_URL;
+    if (shouldUseNativeEdit(model, body)) return CODEX_IMAGES_EDITS_URL;
+    return CODEX_RESPONSES_URL;
+  },
   buildHeaders: (creds, requestBody) => {
     const accountId = creds?.providerSpecificData?.chatgptAccountId || decodeAccountId(creds?.idToken);
     return {
@@ -329,11 +369,9 @@ export default {
   },
   buildBody: (model, body) => {
     if (shouldUseNativeGeneration(model, body)) return buildNativeGenerationBody(model, body);
+    if (shouldUseNativeEdit(model, body)) return buildNativeEditBody(model, body);
 
-    const refs = [];
-    if (Array.isArray(body.images)) body.images.forEach((i) => { const u = toDataUrl(i); if (u) refs.push(u); });
-    const single = toDataUrl(body.image);
-    if (single) refs.push(single);
+    const refs = collectImageRefs(body);
     const detail = body.image_detail || CODEX_REF_DETAIL;
     const { responsesModel, toolModel } = resolveCodexImageModels(model);
     const imgTool = { type: "image_generation", output_format: (body.output_format || "png").toLowerCase() };
@@ -359,6 +397,12 @@ export default {
       reasoning: null,
     };
   },
+  // Only for tool-hosted GPT Image requests: a *-image virtual model was asked for by name.
+  buildFallbackBody: (requestBody, status, errorText) => {
+    const isHostedToolRequest = requestBody?.model === CODEX_IMAGES_MAIN_MODEL && requestBody.tools?.[0]?.model;
+    if (status !== 400 || !isHostedToolRequest || !CODEX_MODEL_UNSUPPORTED_RE.test(errorText)) return null;
+    return { ...requestBody, model: CODEX_IMAGES_FALLBACK_MAIN_MODEL };
+  },
   // Custom: codex parses SSE → either pipe to client or collect b64
   async parseResponse(response, { log, streamToClient, onRequestSuccess, onUsage, requestBody }) {
     if (requestBody?.prompt && !requestBody?.input) {
@@ -377,14 +421,14 @@ export default {
         }
         throw err;
       }
-      const result = { created: payload.created || nowSec(), data };
-      const usage = normalizeResponsesUsage(payload.usage);
+      const usage = readImageUsage(payload.usage);
+      const result = imageResult(payload.created || nowSec(), data, usage);
       if (streamToClient) {
-        if (usage && onUsage) await onUsage(usage);
+        if (usage && onUsage) await onUsage(usage.tokens);
         if (onRequestSuccess) await onRequestSuccess();
         return { sseResponse: nativeImageSseResponse(result) };
       }
-      if (usage && onUsage) await onUsage(usage);
+      if (usage && onUsage) await onUsage(usage.tokens);
       return result;
     }
 
@@ -395,8 +439,20 @@ export default {
     if (!b64) {
       throw new Error(upstreamError || "Codex completed without an image. No upstream image result was provided.");
     }
-    if (usage && onUsage) await onUsage(usage);
-    return { created: nowSec(), data: [{ b64_json: b64 }] };
+    if (usage && onUsage) await onUsage(usage.tokens);
+    return imageResult(nowSec(), [{ b64_json: b64 }], usage);
+  },
+  binaryResponseHeaders({ usage }) {
+    const metadata = readImageUsage(usage);
+    if (!metadata) return {};
+    const headers = {
+      "X-Usage-Prompt-Tokens": String(metadata.tokens.prompt_tokens),
+      "X-Usage-Completion-Tokens": String(metadata.tokens.completion_tokens),
+    };
+    if (Number.isSafeInteger(usage.total_tokens) && usage.total_tokens >= 0) {
+      headers["X-Usage-Total-Tokens"] = String(usage.total_tokens);
+    }
+    return { ...headers, "Access-Control-Expose-Headers": Object.keys(headers).join(", ") };
   },
   normalize: (responseBody) => responseBody,
 };
