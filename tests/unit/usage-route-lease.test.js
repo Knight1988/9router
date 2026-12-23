@@ -11,7 +11,11 @@ vi.mock("@/lib/network/connectionProxy", () => ({ resolveConnectionProxyConfig: 
 vi.mock("@/lib/auth/dashboardPrivacy", () => ({ sanitizeDashboardResponse: async (value) => value }));
 
 const { GET } = await import("../../src/app/api/usage/[connectionId]/route.js");
-const call = () => GET(new Request("http://localhost/api/usage/c1"), { params: Promise.resolve({ connectionId: "c1" }) });
+const call = () => {
+  const req = new Request("http://localhost/api/usage/c1");
+  req.nextUrl = { searchParams: new URL(req.url).searchParams };
+  return GET(req, { params: Promise.resolve({ connectionId: "c1" }) });
+};
 
 beforeEach(() => vi.resetAllMocks());
 

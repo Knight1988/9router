@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("../../open-sse/utils/proxyFetch.js", () => ({
-  proxyAwareFetch: vi.fn(),
+  proxyAwareFetch: vi.fn(), proxyAwareRawFetch: vi.fn(),
 }));
 
 import { proxyAwareFetch } from "../../open-sse/utils/proxyFetch.js";

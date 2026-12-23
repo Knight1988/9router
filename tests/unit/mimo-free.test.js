@@ -15,6 +15,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const fetchMock = vi.fn();
 vi.mock("../../open-sse/utils/proxyFetch.js", () => ({
   proxyAwareFetch: (...args) => fetchMock(...args),
+  proxyAwareRawFetch: (...args) => fetchMock(...args),
 }));
 
 import { MimoFreeExecutor, __test__ } from "../../open-sse/executors/mimo-free.js";

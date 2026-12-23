@@ -19,7 +19,7 @@ import { supportsGrokCliReasoningEffort } from "../config/grokCli.js";
 import { buildRequestDetail, extractRequestConfig, saveUsageStats } from "./chatCore/requestDetail.js";
 import { handleForcedSSEToJson } from "./chatCore/sseToJsonHandler.js";
 import { handleNonStreamingResponse } from "./chatCore/nonStreamingHandler.js";
-import { handleStreamingResponse, buildOnStreamComplete } from "./chatCore/streamingHandler.js";
+import { handleStreamingResponse, buildOnStreamComplete, createStreamDiagnostics } from "./chatCore/streamingHandler.js";
 import { claudeJsonToSSE } from "../utils/jsonToSseConverter.js";
 import { detectClientTool, isNativePassthrough, isSameApiFamily, getForwardableClientHeaders } from "../utils/clientDetector.js";
 import { dedupeTools } from "../utils/toolDeduper.js";
@@ -605,7 +605,7 @@ export async function handleChatCore({ body, modelInfo, credentials, log, onCred
 
   // Provider returned error
   if (!providerResponse.ok) {
-    const { statusCode, message, resetsAtMs } = await parseUpstreamError(providerResponse, executor)
+    const { statusCode, message, resetsAtMs, rawBody } = await parseUpstreamError(providerResponse, executor)
       .finally(() => pending?.finish(true));
     appendRequestLog({ model, provider, connectionId, status: `FAILED ${statusCode}` }).catch(() => { });
     saveRequestDetail(buildRequestDetail({
@@ -752,13 +752,16 @@ export async function handleChatCore({ body, modelInfo, credentials, log, onCred
     }
   }
 
-  // Streaming response
-  const { onStreamComplete, streamDetailId } = buildOnStreamComplete({ ...sharedCtx });
+  // Streaming response — diagnostics object is shared between the upstream tap
+  // (pipeWithDisconnect in handleStreamingResponse) and the completion callback
+  // (onStreamComplete, used for empty-completion diagnosis).
+  const streamDiagnostics = createStreamDiagnostics();
+  const { onStreamComplete, streamDetailId } = buildOnStreamComplete({ ...sharedCtx, streamDiagnostics });
   try {
     return await handleStreamingResponse({
       ...sharedCtx, providerResponse, sourceFormat, targetFormat: providerResponseFormat, userAgent,
       reqLogger, toolNameMap, customToolNames, streamController, streamDetailId, credentials,
-      onStreamComplete, onTerminal: trackDone,
+      onStreamComplete, onTerminal: trackDone, streamDiagnostics,
     });
   } catch (error) {
     pending?.finish(true);

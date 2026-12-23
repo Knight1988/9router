@@ -55,7 +55,7 @@ vi.mock("open-sse/services/usage/shared.js", () => ({
 }));
 
 vi.mock("open-sse/utils/proxyFetch.js", () => ({
-  proxyAwareFetch: vi.fn(),
+  proxyAwareFetch: vi.fn(), proxyAwareRawFetch: vi.fn(),
 }));
 
 vi.mock("open-sse/services/usage/claude.js", () => ({
@@ -98,6 +98,7 @@ describe("quota auto-ping", () => {
       resolveConnectionProxyConfig: vi.fn().mockResolvedValue({}),
       refreshAndUpdateCredentials: vi.fn(async (connection) => ({ connection, refreshed: false })),
       proxyAwareFetch: vi.fn().mockResolvedValue({ ok: true }),
+      proxyAwareRawFetch: vi.fn().mockResolvedValue({ ok: true }),
       getExecutor: vi.fn(() => ({
         execute: vi.fn().mockResolvedValue({ response: { ok: true, text: codexResponseText } }),
       })),

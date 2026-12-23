@@ -28,6 +28,8 @@ vi.mock("../../open-sse/services/tokenRefresh.js", () => ({
 // Mock proxyFetch to avoid proxy-agent imports in test env
 vi.mock("../../open-sse/utils/proxyFetch.js", () => ({
   default: vi.fn(),
+  proxyAwareFetch: vi.fn(),
+  proxyAwareRawFetch: vi.fn(),
 }));
 
 import { handleEmbeddingsCore } from "../../open-sse/handlers/embeddingsCore.js";

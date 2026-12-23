@@ -30,6 +30,7 @@ vi.mock("open-sse/utils/proxyFetch.js", () => ({
     }
     return stub.nativeFetch(url, options);
   },
+  proxyAwareRawFetch: async (url, options) => stub.nativeFetch(url, options),
   default: async (url, options) => stub.nativeFetch(url, options),
 }));
 

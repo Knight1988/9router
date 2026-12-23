@@ -2,7 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { CodeBuddyExecutor } from "../../open-sse/executors/codebuddy-cn.js";
 import { proxyAwareFetch } from "../../open-sse/utils/proxyFetch.js";
 
-vi.mock("../../open-sse/utils/proxyFetch.js", () => ({ proxyAwareFetch: vi.fn() }));
+vi.mock("../../open-sse/utils/proxyFetch.js", () => ({ proxyAwareFetch: vi.fn(), proxyAwareRawFetch: vi.fn() }));
+// base.js calls proxyAwareRawFetch; test helpers call proxyAwareFetch.mockResolvedValueOnce(...).
+// Route rawFetch through fetch so both share the same mock state.
+{
+  const mod = await import("../../open-sse/utils/proxyFetch.js");
+  mod.proxyAwareRawFetch.mockImplementation((...args) => mod.proxyAwareFetch(...args));
+}
 
 const data = (value) => `data: ${JSON.stringify(value)}\n\n`;
 const done = "data: [DONE]\n\n";

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  proxyAwareFetch: vi.fn(),
+  proxyAwareFetch: vi.fn(), proxyAwareRawFetch: vi.fn(),
   getProviderConnectionById: vi.fn(),
   updateProviderConnection: vi.fn(),
   resolveConnectionProxyConfig: vi.fn(),

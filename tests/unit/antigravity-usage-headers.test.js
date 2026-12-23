@@ -13,6 +13,7 @@ const proxyAwareFetch = vi.fn(async (url) => ({
 
 vi.mock("../../open-sse/utils/proxyFetch.js", () => ({
   proxyAwareFetch,
+  proxyAwareRawFetch: proxyAwareFetch,
 }));
 
 describe("Antigravity usage headers", () => {

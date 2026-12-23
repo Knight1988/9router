@@ -1017,9 +1017,29 @@ export default function ProviderLimits() {
     };
   }, [autoRefresh, refreshAll, hasHydratedAutoRefresh]);
 
-  // Pause auto-refresh when tab is hidden (Page Visibility API)
+  // Single consolidated auto-refresh ticker.
+  // One 1s interval drives both the countdown and the 60s refresh trigger.
+  // The ticker skips work while the tab is hidden (no background API calls, no
+  // double timers when the page is opened in a background tab and later focused).
+  // On returning to the tab after a full interval, refresh immediately (stale-gated).
+  // Single interval id + single listener, cleaned up together → no orphan/leak.
   useEffect(() => {
-    const handleVisibilityChange = () => {
+    if (!hasHydratedAutoRefresh || !autoRefresh) return;
+
+    secondsLeftRef.current = 60;
+    setCountdown(60);
+
+    const id = setInterval(() => {
+      if (document.hidden) return;            // pause while hidden
+      secondsLeftRef.current -= 1;
+      if (secondsLeftRef.current <= 0) {
+        secondsLeftRef.current = 60;
+        tickerRefreshRef.current?.();         // lightweight GET snapshot; falls back to full refresh
+      }
+      setCountdown(secondsLeftRef.current);
+    }, 1000);
+
+    const onVisibility = () => {
       if (document.hidden) {
         hiddenSinceRef.current = Date.now();
       } else {
@@ -1031,9 +1051,7 @@ export default function ProviderLimits() {
           setCountdown(60);
           tickerRefreshRef.current?.();       // lightweight on tab return too
         }
-      } else if (autoRefresh && hasHydratedAutoRefresh) {
-        // Resume auto-refresh when tab becomes visible
-        intervalRef.current = setInterval(() => refreshAll(), REFRESH_INTERVAL_MS);
+        // Shorter hide: leave secondsLeftRef as-is; the ticker resumes from the paused value.
       }
     };
     document.addEventListener("visibilitychange", onVisibility);

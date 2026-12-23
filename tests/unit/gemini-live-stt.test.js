@@ -21,6 +21,15 @@ import { describe, it, expect, afterEach, vi, beforeEach } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+const { proxyAwareFetchMock, proxyAwareRawFetchMock } = vi.hoisted(() => ({
+  proxyAwareFetchMock: vi.fn(),
+  proxyAwareRawFetchMock: vi.fn(),
+}));
+// sttCore REST path calls proxyAwareFetch; mirror stubFetch's behavior into the module mock.
+vi.mock("open-sse/utils/proxyFetch.js", () => ({
+  proxyAwareFetch: proxyAwareFetchMock,
+  proxyAwareRawFetch: proxyAwareRawFetchMock,
+}));
 
 import { handleSttCore } from "open-sse/handlers/sttCore.js";
 import { PROVIDER_MODELS } from "open-sse/config/providerModels.js";
@@ -112,10 +121,14 @@ function stubWs() {
 // Fetch spy that records calls; handler defaults to "REST must not happen".
 function stubFetch(handler = () => { throw new Error("REST must not be used for live transport"); }) {
   const calls = [];
-  vi.stubGlobal("fetch", async (url, opts) => {
+  const impl = async (url, opts) => {
     calls.push(String(url && url.url ? url.url : url));
     return handler(url, opts);
-  });
+  };
+  vi.stubGlobal("fetch", impl);
+  // Bridge proxyFetch mock to the same impl so REST calls are intercepted.
+  proxyAwareFetchMock.mockImplementation(impl);
+  proxyAwareRawFetchMock.mockImplementation(impl);
   return calls;
 }
 

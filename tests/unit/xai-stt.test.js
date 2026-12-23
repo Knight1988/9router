@@ -20,7 +20,7 @@ vi.mock("@/sse/services/tokenRefresh.js", () => ({ checkAndRefreshToken: vi.fn()
 vi.mock("@/lib/network/connectionProxy.js", () => ({
   resolveConnectionProxyConfig: async () => ({ proxyPoolId: "pool-1", strictProxy: true }),
 }));
-vi.mock("open-sse/utils/proxyFetch.js", () => ({ proxyAwareFetch: proxyFetch }));
+vi.mock("open-sse/utils/proxyFetch.js", () => ({ proxyAwareFetch: proxyFetch, proxyAwareRawFetch: proxyFetch }));
 
 import { POST } from "@/app/api/v1/audio/transcriptions/route.js";
 import { enforceKeyAccessResolved } from "@/sse/services/keyAccess.js";

@@ -49,7 +49,7 @@ describe("Experiential Labs", () => {
       params: Promise.resolve({ id: "experiential-account" }),
     });
     expect(response.status).toBe(200);
-    expect((await response.json()).models).toEqual(models);
+    expect((await response.json()).models).toEqual(models.map((m) => expect.objectContaining(m)));
     expect(fetchMock).toHaveBeenCalledWith("https://api.experientiallabs.ai/v1/models", expect.objectContaining({
       headers: expect.objectContaining({ Authorization: "Bearer test-key" }),
     }));

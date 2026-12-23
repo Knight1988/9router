@@ -10,7 +10,7 @@ vi.mock("../../open-sse/services/tokenRefresh.js", () => ({
   refreshVertexToken: vi.fn(),
   refreshGoogleToken: vi.fn(),
 }));
-vi.mock("../../open-sse/utils/proxyFetch.js", () => ({ proxyAwareFetch: vi.fn() }));
+vi.mock("../../open-sse/utils/proxyFetch.js", () => ({ proxyAwareFetch: vi.fn(), proxyAwareRawFetch: vi.fn() }));
 
 import { VertexExecutor } from "../../open-sse/executors/vertex.js";
 

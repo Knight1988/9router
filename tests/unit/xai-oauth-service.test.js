@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const fetchMock = vi.hoisted(() => vi.fn());
 vi.mock("../../open-sse/utils/proxyFetch.js", () => ({
   proxyAwareFetch: (...args) => fetchMock(...args),
+  proxyAwareRawFetch: (...args) => fetchMock(...args),
 }));
 const xaiProvider = vi.hoisted(() => ({ config: {
   authorizeUrl: "https://auth.x.ai/oauth2/authorize",

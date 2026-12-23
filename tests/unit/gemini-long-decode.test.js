@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const fetchMock = vi.fn();
 vi.mock("../../open-sse/utils/proxyFetch.js", () => ({
   proxyAwareFetch: (...args) => fetchMock(...args),
+  proxyAwareRawFetch: (...args) => fetchMock(...args),
 }));
 
 const { getExecutor } = await import("../../open-sse/executors/index.js");

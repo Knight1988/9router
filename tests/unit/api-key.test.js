@@ -257,7 +257,7 @@ describe("/api/keys route handlers", () => {
       const res = await keysPOST(req);
       expect(res.status).toBe(201);
       expect(getConsistentMachineId).toHaveBeenCalledOnce();
-      expect(localDb.createApiKey).toHaveBeenCalledWith("mykey", "machine-id-test", "admin-id");
+      expect(localDb.createApiKey).toHaveBeenCalledWith("mykey", "machine-id-test", {}, "admin-id");
       const body = await res.json();
       expect(body.key).toBe(created.key);
       expect(body.name).toBe(created.name);

@@ -29,24 +29,29 @@ vi.mock("next/server", () => ({
   },
 }));
 
-const originalFetch = global.fetch;
+let fetchMock;
+const originalFetch = globalThis.fetch;
 
 describe("model test route kind routing", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    // Load the module graph before stubbing fetch: open-sse/utils/proxyFetch.js
+    // patches globalThis.fetch on import, which would otherwise clobber the mock.
+    await import("../../src/app/api/models/test/route.js");
     mocks.getApiKeys.mockResolvedValue([{ key: "sk-internal", isActive: true }]);
     mocks.getConsistentMachineId.mockResolvedValue("cli-token");
-    global.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+    fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       created: 1,
       data: [{ b64_json: "abc" }],
     }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     }));
+    globalThis.fetch = fetchMock;
   });
 
   afterEach(() => {
-    global.fetch = originalFetch;
+    globalThis.fetch = originalFetch;
   });
 
   it("selects an active key that allows the compatible provider prefix for a stored model ID", async () => {
@@ -55,7 +60,7 @@ describe("model test route kind routing", () => {
       { key: "sk-inactive", isActive: false, access: { restricted: true, allow: ["custom/model"] } },
       { key: "sk-compatible", isActive: true, access: { restricted: true, allow: ["custom/model"] } },
     ]);
-    global.fetch.mockImplementation(async (_url, options) => options.headers.Authorization === "Bearer sk-compatible"
+    fetchMock.mockImplementation(async (_url, options) => options.headers.Authorization === "Bearer sk-compatible"
       ? Response.json({ choices: [{ message: { content: "OK" } }] })
       : Response.json({ error: { message: "Model is not allowed" } }, { status: 403 }));
     const { POST } = await import("../../src/app/api/models/test/route.js");
@@ -64,7 +69,7 @@ describe("model test route kind routing", () => {
       body: JSON.stringify({ model: "openai-compatible-chat-test/model" }),
     }));
     expect(await response.json()).toMatchObject({ ok: true });
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("/api/v1/chat/completions"),
       expect.objectContaining({ headers: expect.objectContaining({ Authorization: "Bearer sk-compatible" }) }),
     );
@@ -75,7 +80,7 @@ describe("model test route kind routing", () => {
       { key: "sk-base", isActive: true, access: { restricted: true, allow: ["custom/model"] } },
       { key: "sk-marker", isActive: true, access: { restricted: true, allow: ["custom/model[1m]"] } },
     ]);
-    global.fetch.mockImplementation(async (_url, options) => options.headers.Authorization === "Bearer sk-base"
+    fetchMock.mockImplementation(async (_url, options) => options.headers.Authorization === "Bearer sk-base"
       ? Response.json({ choices: [{ message: { content: "OK" } }] })
       : Response.json({ error: { message: "Model is not allowed" } }, { status: 403 }));
     const { POST } = await import("../../src/app/api/models/test/route.js");
@@ -84,7 +89,7 @@ describe("model test route kind routing", () => {
       body: JSON.stringify({ model: "openai-compatible-chat-test/model[1m]" }),
     }));
     expect(await response.json()).toMatchObject({ ok: true });
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("/api/v1/chat/completions"),
       expect.objectContaining({ headers: expect.objectContaining({ Authorization: "Bearer sk-base" }) }),
     );
@@ -106,7 +111,7 @@ describe("model test route kind routing", () => {
     const body = await res.json();
 
     expect(body.ok).toBe(true);
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("/api/v1/images/generations"),
       expect.objectContaining({
         method: "POST",
@@ -119,7 +124,7 @@ describe("model test route kind routing", () => {
   });
 
   it("routes embedding model tests to /api/v1/embeddings", async () => {
-    global.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({
       data: [{ embedding: [0.1, 0.2] }],
     }), {
       status: 200,
@@ -141,7 +146,7 @@ describe("model test route kind routing", () => {
     const body = await res.json();
 
     expect(body.ok).toBe(true);
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("/api/v1/embeddings"),
       expect.objectContaining({
         method: "POST",
@@ -154,7 +159,7 @@ describe("model test route kind routing", () => {
   });
 
   it("fails embedding model tests when provider returns no embedding data", async () => {
-    global.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({
       data: [{ embedding: null }],
     }), {
       status: 200,
@@ -180,7 +185,7 @@ describe("model test route kind routing", () => {
   });
 
   it("routes stt model tests to /api/v1/audio/transcriptions", async () => {
-    global.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({
       text: "test",
     }), {
       status: 200,
@@ -202,7 +207,7 @@ describe("model test route kind routing", () => {
     const body = await res.json();
 
     expect(body.ok).toBe(true);
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("/api/v1/audio/transcriptions"),
       expect.objectContaining({
         method: "POST",
@@ -212,7 +217,7 @@ describe("model test route kind routing", () => {
   });
 
   it("returns formatted HTTP errors for non-2xx embedding responses", async () => {
-    global.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({
       error: { message: "bad upstream" },
     }), {
       status: 502,

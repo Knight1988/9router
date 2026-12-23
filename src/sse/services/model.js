@@ -89,7 +89,8 @@ export async function getModelInfo(modelStr) {
     }
   }
 
-  return getModelInfoCore(modelStr, aliases);}
+  return fallbackToClaudeOAuth(await getModelInfoCore(modelStr, aliases));
+}
 
 /**
  * Check if model is a combo and get models list, with recursive sub-combo expansion.

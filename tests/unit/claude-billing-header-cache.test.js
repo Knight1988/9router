@@ -29,7 +29,8 @@ describe("OpenAI to Claude billing header cache stability (#5739)", () => {
       expect(convert(makeContent(line)).system).toEqual(expected);
     }
     expect(expected[1].text).toBe(expectedText);
-    expect(expected[1].cache_control).toEqual({ type: "ephemeral", ttl: "1h" });
+    // cache_control is now injected by prepareClaudeRequest downstream, not by the translator.
+    expect(expected[1]).not.toHaveProperty("cache_control");
   });
 
   it.each([

@@ -9,6 +9,12 @@ vi.mock("../../open-sse/utils/proxyFetch.js", () => ({
     json: async () => ({}),
     text: async () => "{}",
   })),
+  proxyAwareRawFetch: vi.fn(async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({}),
+    text: async () => "{}",
+  })),
 }));
 
 // Spy handler: the dispatch ctx must carry authType so lease-mode handlers can see it.

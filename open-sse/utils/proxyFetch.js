@@ -708,6 +708,26 @@ export async function proxyAwareRawFetch(url, options = {}, proxyOptions = null)
     }
   }
 
+  // Protocol adapters that own their transport (wreq-js TLS impersonation)
+  // cannot use an undici dispatcher: they must drive the proxy themselves.
+  // Only adapters that declare `proxyCapable` opt in — any other adapter
+  // ignores the proxy URL and would leave over the direct interface, so they
+  // keep the undici path below.
+  if (proxyUrl && options?.directFetch?.proxyCapable === true) {
+    try {
+      const res = await options.directFetch(url, { ...options, proxyUrl }, proxyUrl);
+      // Reported only after the adapter that holds the tunnel returned.
+      const via = res?.headers?.get?.("x-9r-proxy-via");
+      dbg("PROXY", `PROXY ROUTING VERIFIED | ${safeTargetHost(targetUrl)} | transport=adapter | proxy=${via || safeProxyHost(proxyUrl)} | status=${res?.status}`);
+      return res;
+    } catch (adapterError) {
+      if (proxyOptions?.strictProxy === true) {
+        throw new Error(`[ProxyFetch] Adapter transport failed (strictProxy=true): ${adapterError.message}`);
+      }
+      console.warn(`[ProxyFetch] Adapter transport failed, falling back to undici: ${adapterError.message}`);
+    }
+  }
+
   if (proxyUrl) {
     try {
       const dispatcher = await getDispatcher(proxyUrl);

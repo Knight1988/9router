@@ -5,6 +5,9 @@ import { transcribeCodex } from "./codexStt.js";
 import { PROVIDER_MODELS, PROVIDER_ID_TO_ALIAS } from "../config/providerModels.js";
 import { HTTP_STATUS } from "../config/runtimeConfig.js";
 import { proxyAwareFetch } from "../utils/proxyFetch.js";
+import { fetchWithRetry } from "../utils/retry.js";
+
+const STT_RETRY_OPTS = { maxRetries: 2, baseDelay: 2000, jitter: "equal", fetch: proxyAwareFetch };
 
 // Next.js polyfills globalThis.FormData with a Web API implementation that lacks
 // internal undici symbols. When passed to fetch(), undici cannot serialize it as

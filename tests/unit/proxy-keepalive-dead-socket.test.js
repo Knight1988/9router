@@ -250,7 +250,10 @@ describe("undici keep-alive dead-socket protection & fresh-socket retry", () => 
     expect(fetchMock.mock.calls[1][1].dispatcher).not.toBe(fetchMock.mock.calls[0][1].dispatcher);
   });
 
-  it("BaseExecutor.execute sets forceFreshSocket=true when retrying after connect timeout or 502", async () => {
+  it.each([
+    ["connect timeout"],
+    ["http 502"],
+  ])("BaseExecutor.execute sets forceFreshSocket=true when retrying after %s", async (_label, failure) => {
     const fetchMock = vi.fn();
     vi.doMock("../../open-sse/utils/proxyFetch.js", () => ({ proxyAwareRawFetch: (...args) => fetchMock(...args) }));
 

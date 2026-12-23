@@ -244,6 +244,7 @@ export default function ModelSelectModal({
       zed: zedModels,
       claude: claudeModels,
       commandcode: commandcodeModels,
+      techopenclaw: techopenclawModels,
     };
 
     // Kinds where the provider IS the model (no per-model selection needed)
@@ -421,10 +422,13 @@ export default function ModelSelectModal({
           hasModels: mergedModels.length > 0,
         };
       } else {
-        const liveModels = liveModelsByProvider[providerId] || [];
-        const hardcodedModels = liveModels.length > 0
-          ? liveModels
-          : getModelsByProviderId(providerId);
+        const liveEntry = liveModelsByProvider[providerId];
+        const liveModels = Array.isArray(liveEntry) ? liveEntry : [];
+        // techopenclaw reports an intentionally empty saved catalog as [] (not null);
+        // that must not resurrect the bundled fallback list.
+        const hardcodedModels = (liveEntry === null || liveEntry === undefined) || liveModels.length === 0
+          ? (providerId === "techopenclaw" && Array.isArray(liveEntry) ? liveModels : getModelsByProviderId(providerId))
+          : liveModels;
         let allModels = buildStandardProviderModels({
           alias, hardcodedModels, customModels: customModels, modelAliases: modelAliases, kindFilter,
         });
@@ -484,7 +488,7 @@ export default function ModelSelectModal({
     });
 
     return groups;
-  }, [filteredActiveProviders, modelAliases, allProviders, providerNodes, customModels, disabledModels, kindFilter, effectiveConnections, deactivatedProviderIds, cursorModels, clineModels, clinepassModels, zedModels, techopenclawModels, claudeModels, commandcodeModels]);
+  }, [filteredActiveProviders, modelAliases, allProviders, providerNodes, customModels, disabledModels, kindFilter, effectiveConnections, deactivatedProviderIds, cursorModels, clineModels, clinepassModels, zedModels, claudeModels, commandcodeModels, techopenclawModels]);
 
   // Parse search query into structured query (regex, positive tokens, negative tokens)
   const parsedQuery = useMemo(() => parseSearchQuery(searchQuery), [searchQuery]);

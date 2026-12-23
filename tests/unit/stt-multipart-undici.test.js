@@ -1,14 +1,22 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { handleSttCore } from "open-sse/handlers/sttCore.js";
 
+// sttCore.js uses proxyAwareFetch from proxyFetch module (not globalThis.fetch).
+// Mock the module so the stub intercepts the STT request.
+vi.mock("open-sse/utils/proxyFetch.js", () => ({
+  proxyAwareFetch: vi.fn(),
+  proxyAwareRawFetch: vi.fn(),
+}));
+const { proxyAwareFetch } = await import("open-sse/utils/proxyFetch.js");
+
 describe("STT multipart FormData", () => {
   afterEach(() => {
-    vi.restoreAllMocks();
+    vi.resetAllMocks();
   });
 
   it("builds OpenAI-compatible multipart payload with file and model", async () => {
     let capturedBody = null;
-    vi.stubGlobal("fetch", async (url, opts) => {
+    proxyAwareFetch.mockImplementation(async (_url, opts) => {
       capturedBody = opts.body;
       return new Response(JSON.stringify({ text: "transcribed speech" }), {
         status: 200,

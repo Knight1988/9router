@@ -124,7 +124,7 @@ export default function Sidebar({ onClose }) {
 
         {/* Logo */}
         <div className="px-5 py-3 flex flex-col gap-2">
-          <Link href="/dashboard" className="flex items-center gap-3">
+          <Link href="/dashboard" prefetch={false} className="flex items-center gap-3">
             <div className="flex items-center justify-center size-9 rounded-[12px] bg-gradient-to-br from-brand-500 to-brand-700 ring-1 ring-black/5 dark:ring-white/10">
               <span className="material-symbols-outlined text-white text-[20px]">hub</span>
             </div>
@@ -165,6 +165,7 @@ export default function Sidebar({ onClose }) {
         <nav aria-label="Main navigation" className="flex-1 px-3 py-1 space-y-0.5 overflow-y-auto custom-scrollbar">
           {navItems.map((item) => (
             <Link
+              prefetch={false}
               key={item.href}
               href={item.href}
 
@@ -253,6 +254,7 @@ export default function Sidebar({ onClose }) {
 
             {systemItems.map((item) => (
               <Link
+                prefetch={false}
                 key={item.href}
                 href={item.href}
 
@@ -282,6 +284,7 @@ export default function Sidebar({ onClose }) {
               const show = item.href !== "/dashboard/translator" || enableTranslator;
               return show ? (
                 <Link
+                  prefetch={false}
                   key={item.href}
                   href={item.href}
 
@@ -370,6 +373,7 @@ export default function Sidebar({ onClose }) {
 
             {/* Settings */}
             <Link
+              prefetch={false}
               href="/dashboard/profile"
               aria-current={isActive("/dashboard/profile") ? "page" : undefined}
               onClick={onClose}

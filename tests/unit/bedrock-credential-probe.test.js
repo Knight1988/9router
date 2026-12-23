@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // execute() fetches through proxyAwareFetch; capture what it actually sends to AWS.
 vi.mock("../../open-sse/utils/proxyFetch.js", async (importOriginal) => ({
   ...(await importOriginal()),
-  proxyAwareFetch: vi.fn(),
+  proxyAwareFetch: vi.fn(), proxyAwareRawFetch: vi.fn(),
 }));
 
 import { proxyAwareFetch } from "../../open-sse/utils/proxyFetch.js";

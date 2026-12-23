@@ -31,6 +31,7 @@ const proxyAwareFetch = vi.fn(async (url) => ({
 
 vi.mock("../../open-sse/utils/proxyFetch.js", () => ({
   proxyAwareFetch,
+  proxyAwareRawFetch: proxyAwareFetch,
 }));
 
 describe("Antigravity quota tracker: Gemini 3.8 Flash usage bars", () => {

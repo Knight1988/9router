@@ -26,18 +26,22 @@ vi.mock("next/server", () => ({
   },
 }));
 
-const originalFetch = global.fetch;
+const originalFetch = globalThis.fetch;
 
 describe("provider test-models route kind routing", () => {
-  beforeEach(() => {
+  let fetchMock;
+
+  beforeEach(async () => {
     vi.clearAllMocks();
+    // proxyFetch.js patches globalThis.fetch on import — load the route first.
+    await import("../../src/app/api/providers/[id]/test-models/route.js");
     mocks.getProviderConnectionById.mockResolvedValue({
       id: "conn-hf",
       provider: "huggingface",
     });
     mocks.getApiKeys.mockResolvedValue([{ key: "sk-internal", isActive: true }]);
     mocks.getConsistentMachineId.mockResolvedValue("cli-token");
-    global.fetch = vi.fn((url) => {
+    fetchMock = vi.fn((url) => {
       if (String(url).includes("/api/v1/images/generations")) {
         return Promise.resolve(new Response(JSON.stringify({
           created: 1,
@@ -54,10 +58,11 @@ describe("provider test-models route kind routing", () => {
         headers: { "Content-Type": "application/json" },
       }));
     });
+    globalThis.fetch = fetchMock;
   });
 
   afterEach(() => {
-    global.fetch = originalFetch;
+    globalThis.fetch = originalFetch;
   });
 
   it("routes huggingface image models to /api/v1/images/generations", async () => {
@@ -73,7 +78,7 @@ describe("provider test-models route kind routing", () => {
 
     expect(body.provider).toBe("huggingface");
     expect(body.results.some((r) => r.modelId === "black-forest-labs/FLUX.1-schnell" && r.ok)).toBe(true);
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("/api/v1/images/generations"),
       expect.objectContaining({
         method: "POST",

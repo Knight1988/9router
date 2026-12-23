@@ -13,7 +13,13 @@
 // the quota error surfaces through the all-accounts-locked 503 envelope, the
 // inner 429 wording got only the generic 30s transient cooldown instead of
 // rate-limit backoff.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// getQuotaCooldown applies equal jitter to prevent thundering herd; pin it to
+// the raw base so cooldown assertions stay deterministic.
+vi.mock("../../open-sse/utils/retry.js", () => ({
+  addJitter: (ms) => ms,
+}));
 import { checkFallbackError } from "../../open-sse/services/accountFallback.js";
 import { TRANSIENT_COOLDOWN_MS } from "../../open-sse/config/errorConfig.js";
 

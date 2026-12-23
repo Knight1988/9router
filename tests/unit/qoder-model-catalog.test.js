@@ -3,7 +3,7 @@ import { proxyAwareFetch } from "../../open-sse/utils/proxyFetch.js";
 import { clearQoderCatalog, resolveQoderModels } from "../../open-sse/services/qoderModels.js";
 
 vi.mock("../../open-sse/utils/proxyFetch.js", () => ({
-  proxyAwareFetch: vi.fn(),
+  proxyAwareFetch: vi.fn(), proxyAwareRawFetch: vi.fn(),
 }));
 
 afterEach(() => {

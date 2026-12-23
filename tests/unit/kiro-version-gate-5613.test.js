@@ -11,6 +11,7 @@ const proxyFetchMock = vi.fn();
 vi.mock("../../open-sse/utils/proxyFetch.js", async (importOriginal) => ({
   ...(await importOriginal()),
   proxyAwareFetch: (...args) => proxyFetchMock(...args),
+  proxyAwareRawFetch: (...args) => proxyFetchMock(...args),
 }));
 
 const { KIRO_IDE_VERSION } = await import("../../open-sse/config/kiroClient.js");

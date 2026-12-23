@@ -77,7 +77,7 @@ describe("apiKeys access columns: upgrade from the previous schema", () => {
     await db.updateApiKey("k1", { isActive: false });
     expect((await db.getApiKeyById("k1")).access.restricted).toBe(true);
 
-    const created = await db.createApiKey("fresh", "machine-1", "owner-1");
+    const created = await db.createApiKey("fresh", "machine-1", {}, "owner-1");
     expect(created.access).toEqual({ restricted: false, allow: [] });
     expect((await db.getApiKeyById(created.id, { userId: "owner-1" })).access).toEqual({ restricted: false, allow: [] });
     expect(await db.getApiKeyById(created.id, { userId: "owner-2" })).toBeNull();

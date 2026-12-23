@@ -20,6 +20,7 @@ vi.mock("../../open-sse/utils/proxyFetch.js", () => ({
       ),
     });
   },
+  proxyAwareRawFetch: (url, options) => global.fetch(url, options),
 }));
 import {
   clearCursorModelCache,

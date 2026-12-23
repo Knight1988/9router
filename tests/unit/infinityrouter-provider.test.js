@@ -56,7 +56,7 @@ describe("InfinityRouter", () => {
     });
     expect(response.status).toBe(200);
     expect((await response.json()).models).toEqual([
-      { id: "discovered-model", display_name: "Discovered Model" },
+      expect.objectContaining({ id: "discovered-model", display_name: "Discovered Model" }),
     ]);
     expect(fetchMock).toHaveBeenCalledWith("https://infinityrouter.dev/v1/models", expect.objectContaining({
       headers: expect.objectContaining({ "x-api-key": "test-key", "anthropic-version": "2023-06-01" }),

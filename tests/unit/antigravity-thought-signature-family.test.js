@@ -11,7 +11,13 @@ vi.mock("@/lib/db/helpers/kvStore.js", () => ({
 }));
 vi.mock("../../open-sse/utils/proxyFetch.js", () => ({
   proxyAwareFetch: vi.fn(async () => new Response("{}")),
+  proxyAwareRawFetch: vi.fn(async () => new Response("{}")),
 }));
+// Wire rawFetch through fetch so assertions on proxyAwareFetch.mock capture base executor calls.
+{
+  const mod = await import("../../open-sse/utils/proxyFetch.js");
+  mod.proxyAwareRawFetch.mockImplementation((...args) => mod.proxyAwareFetch(...args));
+}
 
 const {
   storeGeminiThoughtSignature,

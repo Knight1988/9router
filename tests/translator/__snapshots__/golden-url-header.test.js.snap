@@ -4,18 +4,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > agnes → headers (a
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -26,18 +23,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > alicode → headers 
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -48,18 +42,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > alicode-intl → hea
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -70,18 +61,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > alims-intl → heade
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -92,18 +80,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > alitp-intl → heade
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -114,14 +99,12 @@ exports[`GOLDEN buildHeaders (default executor providers) > anthropic → header
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Content-Type": "application/json",
     "anthropic-version": "2023-06-01",
     "x-api-key": "<CRED>",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Content-Type": "application/json",
     "anthropic-version": "2023-06-01",
@@ -129,7 +112,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > anthropic → header
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Content-Type": "application/json",
     "anthropic-version": "2023-06-01",
@@ -142,14 +124,12 @@ exports[`GOLDEN buildHeaders (default executor providers) > api-airforce → hea
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "HTTP-Referer": "https://endpoint-proxy.local",
     "X-Title": "Endpoint Proxy",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "HTTP-Referer": "https://endpoint-proxy.local",
@@ -157,7 +137,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > api-airforce → hea
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "HTTP-Referer": "https://endpoint-proxy.local",
@@ -170,18 +149,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > assemblyai → heade
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -192,18 +168,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > atria → headers (a
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -214,18 +187,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > bai → headers (api
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -236,18 +206,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > baidu → headers (a
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -258,18 +225,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > bazaarlink → heade
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -280,18 +244,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > blackbox → headers
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -302,18 +263,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > bluesminds → heade
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -324,18 +282,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > byteplus → headers
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -346,7 +301,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > cc-claudible → hea
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -356,7 +310,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > cc-claudible → hea
     "x-api-key": "<CRED>",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -367,7 +320,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > cc-claudible → hea
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -383,40 +335,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > cerebras → headers
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-}
-`;
-
-exports[`GOLDEN buildHeaders (default executor providers) > chatgpt-web → headers (apiKey / oauth) 1`] = `
-{
-  "apiKey": {
-    "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-  "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-  "oauth": {
-    "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -468,18 +395,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > chutes → headers (
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -548,7 +472,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > claude-claudible →
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -558,7 +481,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > claude-claudible →
     "x-api-key": "<CRED>",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -569,7 +491,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > claude-claudible →
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -585,28 +506,26 @@ exports[`GOLDEN buildHeaders (default executor providers) > cline → headers (a
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "HTTP-Referer": "https://cline.bot",
     "User-Agent": "9Router/<VERSION>",
     "X-CLIENT-TYPE": "9router",
-    "X-CLIENT-VERSION": "0.5.116",
-    "X-CORE-VERSION": "0.5.116",
+    "X-CLIENT-VERSION": "0.6.3",
+    "X-CORE-VERSION": "0.6.3",
     "X-IS-MULTIROOT": "false",
     "X-PLATFORM": "linux",
     "X-PLATFORM-VERSION": "<VERSION>",
     "X-Title": "Cline",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "HTTP-Referer": "https://cline.bot",
     "User-Agent": "9Router/<VERSION>",
     "X-CLIENT-TYPE": "9router",
-    "X-CLIENT-VERSION": "0.5.116",
-    "X-CORE-VERSION": "0.5.116",
+    "X-CLIENT-VERSION": "0.6.3",
+    "X-CORE-VERSION": "0.6.3",
     "X-IS-MULTIROOT": "false",
     "X-PLATFORM": "linux",
     "X-PLATFORM-VERSION": "<VERSION>",
@@ -614,14 +533,13 @@ exports[`GOLDEN buildHeaders (default executor providers) > cline → headers (a
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "HTTP-Referer": "https://cline.bot",
     "User-Agent": "9Router/<VERSION>",
     "X-CLIENT-TYPE": "9router",
-    "X-CLIENT-VERSION": "0.5.116",
-    "X-CORE-VERSION": "0.5.116",
+    "X-CLIENT-VERSION": "0.6.3",
+    "X-CORE-VERSION": "0.6.3",
     "X-IS-MULTIROOT": "false",
     "X-PLATFORM": "linux",
     "X-PLATFORM-VERSION": "<VERSION>",
@@ -634,28 +552,26 @@ exports[`GOLDEN buildHeaders (default executor providers) > clinepass → header
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "HTTP-Referer": "https://cline.bot",
     "User-Agent": "9Router/<VERSION>",
     "X-CLIENT-TYPE": "9router",
-    "X-CLIENT-VERSION": "0.5.116",
-    "X-CORE-VERSION": "0.5.116",
+    "X-CLIENT-VERSION": "0.6.3",
+    "X-CORE-VERSION": "0.6.3",
     "X-IS-MULTIROOT": "false",
     "X-PLATFORM": "linux",
     "X-PLATFORM-VERSION": "<VERSION>",
     "X-Title": "Cline",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "HTTP-Referer": "https://cline.bot",
     "User-Agent": "9Router/<VERSION>",
     "X-CLIENT-TYPE": "9router",
-    "X-CLIENT-VERSION": "0.5.116",
-    "X-CORE-VERSION": "0.5.116",
+    "X-CLIENT-VERSION": "0.6.3",
+    "X-CORE-VERSION": "0.6.3",
     "X-IS-MULTIROOT": "false",
     "X-PLATFORM": "linux",
     "X-PLATFORM-VERSION": "<VERSION>",
@@ -663,14 +579,13 @@ exports[`GOLDEN buildHeaders (default executor providers) > clinepass → header
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "HTTP-Referer": "https://cline.bot",
     "User-Agent": "9Router/<VERSION>",
     "X-CLIENT-TYPE": "9router",
-    "X-CLIENT-VERSION": "0.5.116",
-    "X-CORE-VERSION": "0.5.116",
+    "X-CLIENT-VERSION": "0.6.3",
+    "X-CORE-VERSION": "0.6.3",
     "X-IS-MULTIROOT": "false",
     "X-PLATFORM": "linux",
     "X-PLATFORM-VERSION": "<VERSION>",
@@ -683,18 +598,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > cloudflare-ai → he
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -705,18 +617,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > cn-claudible → hea
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -727,7 +636,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > codebuddy-cn → hea
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "User-Agent": "CLI/2.108.1 CodeBuddy/2.108.1",
@@ -742,7 +650,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > codebuddy-cn → hea
     "x-requested-with": "XMLHttpRequest",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "User-Agent": "CLI/2.108.1 CodeBuddy/2.108.1",
@@ -758,7 +665,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > codebuddy-cn → hea
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "User-Agent": "CLI/2.108.1 CodeBuddy/2.108.1",
@@ -779,7 +685,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > codebuddy-intl → h
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "User-Agent": "IDE/2.108.1 CodeBuddy/2.108.1",
@@ -794,7 +699,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > codebuddy-intl → h
     "x-requested-with": "XMLHttpRequest",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "User-Agent": "IDE/2.108.1 CodeBuddy/2.108.1",
@@ -810,7 +714,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > codebuddy-intl → h
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "User-Agent": "IDE/2.108.1 CodeBuddy/2.108.1",
@@ -831,18 +734,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > codex-claudible → 
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -853,18 +753,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > cohere → headers (
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -875,18 +772,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > dahl → headers (ap
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -897,18 +791,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > deepgram → headers
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -938,18 +829,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > deepseek → headers
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -960,18 +848,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > deepseek-web → hea
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -979,28 +864,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > deepseek-web → hea
 `;
 
 exports[`GOLDEN buildHeaders (default executor providers) > experiential → headers (apiKey / oauth) 1`] = `
-{
-  "apiKey": {
-    "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-  "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-  "oauth": {
-    "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-}
-`;
-
-exports[`GOLDEN buildHeaders (default executor providers) > deepseek-web → headers (apiKey / oauth) 1`] = `
 {
   "apiKey": {
     "Accept": "text/event-stream",
@@ -1023,18 +886,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > featherless → head
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1045,18 +905,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > fireworks → header
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1067,40 +924,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > gemini → headers (
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Content-Type": "application/json",
     "x-goog-api-key": "<CRED>",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Content-Type": "application/json",
     "x-goog-api-key": "<CRED>",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-}
-`;
-
-exports[`GOLDEN buildHeaders (default executor providers) > gemini-web → headers (apiKey / oauth) 1`] = `
-{
-  "apiKey": {
-    "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-  "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-  "oauth": {
-    "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1130,18 +962,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > gitlab → headers (
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1152,14 +981,12 @@ exports[`GOLDEN buildHeaders (default executor providers) > glm → headers (api
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
     "x-api-key": "<CRED>",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -1167,7 +994,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > glm → headers (api
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -1180,18 +1006,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > glm-cn → headers (
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1224,7 +1047,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > grok-cli → headers
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "User-Agent": "grok-shell/1.0.44 (linux; x86_64)",
@@ -1232,7 +1054,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > grok-cli → headers
     "x-grok-client-version": "1.0.44",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "User-Agent": "grok-shell/1.0.44 (linux; x86_64)",
@@ -1241,7 +1062,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > grok-cli → headers
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "User-Agent": "grok-shell/1.0.44 (linux; x86_64)",
@@ -1255,18 +1075,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > groq → headers (ap
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1277,18 +1094,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > hyperbolic → heade
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1299,20 +1113,17 @@ exports[`GOLDEN buildHeaders (default executor providers) > infinityrouter → h
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Content-Type": "application/json",
     "anthropic-version": "2023-06-01",
     "x-api-key": "<CRED>",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Content-Type": "application/json",
     "anthropic-version": "2023-06-01",
     "x-api-key": "<CRED>",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Content-Type": "application/json",
     "anthropic-version": "2023-06-01",
     "x-api-key": "<CRED>",
@@ -1324,18 +1135,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > kilo-gateway → hea
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1346,18 +1154,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > kilocode → headers
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1368,20 +1173,17 @@ exports[`GOLDEN buildHeaders (default executor providers) > kimchi → headers (
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "User-Agent": "kimchi/0.1.50",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "User-Agent": "kimchi/0.1.50",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "User-Agent": "kimchi/0.1.50",
@@ -1393,7 +1195,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > kimi → headers (ap
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -1405,7 +1206,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > kimi → headers (ap
     "x-api-key": "<CRED>",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -1418,7 +1218,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > kimi → headers (ap
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -1436,18 +1235,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > llm7 → headers (ap
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1458,14 +1254,12 @@ exports[`GOLDEN buildHeaders (default executor providers) > minimax → headers 
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
     "x-api-key": "<CRED>",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -1473,7 +1267,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > minimax → headers 
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -1486,7 +1279,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > minimax-claudible �
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -1496,7 +1288,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > minimax-claudible �
     "x-api-key": "<CRED>",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -1507,7 +1298,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > minimax-claudible �
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -1523,14 +1313,12 @@ exports[`GOLDEN buildHeaders (default executor providers) > minimax-cn → heade
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
     "x-api-key": "<CRED>",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -1538,7 +1326,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > minimax-cn → heade
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -1551,18 +1338,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > mistral → headers 
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1573,18 +1357,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > mmf → headers (api
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1595,18 +1376,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > morph → headers (a
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1617,18 +1395,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > muse → headers (ap
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "x-api-version": "1.0.0",
@@ -1659,18 +1434,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > nanobanana → heade
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1681,18 +1453,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > nebius → headers (
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1703,18 +1472,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > nvidia → headers (
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1725,18 +1491,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > ollama → headers (
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1747,18 +1510,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > open-claude → head
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1769,18 +1529,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > openai → headers (
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1791,18 +1548,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > opencode-zen → hea
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1832,14 +1586,12 @@ exports[`GOLDEN buildHeaders (default executor providers) > openrouter → heade
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "HTTP-Referer": "https://endpoint-proxy.local",
     "X-Title": "Endpoint Proxy",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "HTTP-Referer": "https://endpoint-proxy.local",
@@ -1847,7 +1599,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > openrouter → heade
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
     "HTTP-Referer": "https://endpoint-proxy.local",
@@ -1860,18 +1611,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > perplexity → heade
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1882,18 +1630,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > perplexity-agent →
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1904,18 +1649,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > poolside → headers
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1926,18 +1668,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > qoder-cn → headers
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1967,18 +1706,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > runcrate → headers
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -1989,40 +1725,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > sambanova → header
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-}
-`;
-
-exports[`GOLDEN buildHeaders (default executor providers) > sensenova → headers (apiKey / oauth) 1`] = `
-{
-  "apiKey": {
-    "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-  "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-  "oauth": {
-    "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -2071,18 +1782,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > siliconflow → head
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -2108,22 +1816,47 @@ exports[`GOLDEN buildHeaders (default executor providers) > synthetic → header
 }
 `;
 
+exports[`GOLDEN buildHeaders (default executor providers) > techopenclaw → headers (apiKey / oauth) 1`] = `
+{
+  "apiKey": {
+    "Accept": "text/event-stream",
+    "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
+    "Anthropic-Version": "2023-06-01",
+    "Content-Type": "application/json",
+    "anthropic-version": "2023-06-01",
+    "x-api-key": "<CRED>",
+  },
+  "nonStream": {
+    "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
+    "Anthropic-Version": "2023-06-01",
+    "Content-Type": "application/json",
+    "anthropic-version": "2023-06-01",
+    "x-api-key": "<CRED>",
+  },
+  "oauth": {
+    "Accept": "text/event-stream",
+    "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
+    "Anthropic-Version": "2023-06-01",
+    "Content-Type": "application/json",
+    "anthropic-version": "2023-06-01",
+    "x-api-key": "<CRED>",
+  },
+}
+`;
+
 exports[`GOLDEN buildHeaders (default executor providers) > tencent → headers (apiKey / oauth) 1`] = `
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -2134,18 +1867,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > together → headers
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -2156,18 +1886,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > tokenharbor → head
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -2178,18 +1905,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > tokenrouter → head
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -2200,7 +1924,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > troll-llm → header
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -2210,7 +1933,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > troll-llm → header
     "x-api-key": "<CRED>",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -2221,7 +1943,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > troll-llm → header
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -2229,28 +1950,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > troll-llm → header
     "X-App": "cli",
     "anthropic-version": "2023-06-01",
     "x-api-key": "<CRED>",
-  },
-}
-`;
-
-exports[`GOLDEN buildHeaders (default executor providers) > uc-web → headers (apiKey / oauth) 1`] = `
-{
-  "apiKey": {
-    "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-  "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
-  },
-  "oauth": {
-    "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Authorization": "Bearer <TOK>",
-    "Content-Type": "application/json",
   },
 }
 `;
@@ -2278,18 +1977,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > venice → headers (
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -2300,18 +1996,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > vercel-ai-gateway �
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -2322,7 +2015,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > vip-claudible → he
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -2332,7 +2024,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > vip-claudible → he
     "x-api-key": "<CRED>",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -2343,7 +2034,6 @@ exports[`GOLDEN buildHeaders (default executor providers) > vip-claudible → he
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Anthropic-Beta": "claude-code-20250219,interleaved-thinking-2025-05-14",
     "Anthropic-Version": "2023-06-01",
     "Content-Type": "application/json",
@@ -2359,18 +2049,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > volcengine-ark → h
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -2381,18 +2068,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > xai → headers (api
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -2403,18 +2087,15 @@ exports[`GOLDEN buildHeaders (default executor providers) > xiaomi-mimo → head
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "Bearer <TOK>",
     "Content-Type": "application/json",
   },
@@ -2425,20 +2106,17 @@ exports[`GOLDEN buildHeaders (default executor providers) > zed → headers (api
 {
   "apiKey": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "<CRED>",
     "Content-Type": "application/json",
     "content-type": "application/json",
   },
   "nonStream": {
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "<CRED>",
     "Content-Type": "application/json",
     "content-type": "application/json",
   },
   "oauth": {
     "Accept": "text/event-stream",
-    "Accept-Encoding": "gzip, deflate, br",
     "Authorization": "<CRED>",
     "Content-Type": "application/json",
     "content-type": "application/json",
@@ -2688,6 +2366,13 @@ exports[`GOLDEN buildUrl (default executor providers) > deepseek-web → url (st
 {
   "nonStream": "https://chat.deepseek.com/api/v0/chat/completion",
   "stream": "https://chat.deepseek.com/api/v0/chat/completion",
+}
+`;
+
+exports[`GOLDEN buildUrl (default executor providers) > experiential → url (stream + non-stream) 1`] = `
+{
+  "nonStream": "https://api.experientiallabs.ai/v1/chat/completions",
+  "stream": "https://api.experientiallabs.ai/v1/chat/completions",
 }
 `;
 
@@ -3006,6 +2691,13 @@ exports[`GOLDEN buildUrl (default executor providers) > synthetic → url (strea
 }
 `;
 
+exports[`GOLDEN buildUrl (default executor providers) > techopenclaw → url (stream + non-stream) 1`] = `
+{
+  "nonStream": "https://api.techopenclaw.com/v1/messages",
+  "stream": "https://api.techopenclaw.com/v1/messages",
+}
+`;
+
 exports[`GOLDEN buildUrl (default executor providers) > tencent → url (stream + non-stream) 1`] = `
 {
   "nonStream": "https://api.hunyuan.cloud.tencent.com/v1/chat/completions",
@@ -3031,6 +2723,13 @@ exports[`GOLDEN buildUrl (default executor providers) > tokenrouter → url (str
 {
   "nonStream": "https://api.tokenrouter.com/v1/chat/completions",
   "stream": "https://api.tokenrouter.com/v1/chat/completions",
+}
+`;
+
+exports[`GOLDEN buildUrl (default executor providers) > troll-llm → url (stream + non-stream) 1`] = `
+{
+  "nonStream": "https://chat.trollllm.xyz/v1/messages",
+  "stream": "https://chat.trollllm.xyz/v1/messages",
 }
 `;
 

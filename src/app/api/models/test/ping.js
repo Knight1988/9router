@@ -9,6 +9,7 @@ import { getConsistentMachineId } from "@/shared/utils/machineId";
 
 const CLI_TOKEN_SALT = "9r-cli-auth";
 
+
 function createSilentWavFile() {
   const sampleRate = 16000;
   const channels = 1;

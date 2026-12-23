@@ -24,6 +24,7 @@ vi.mock("@/sse/services/keyAccess.js", () => ({
 vi.mock("open-sse/utils/proxyFetch.js", async (importOriginal) => ({
   ...await importOriginal(),
   proxyAwareFetch: proxyFetch,
+  proxyAwareRawFetch: proxyFetch,
 }));
 
 import { POST } from "@/app/api/v1/audio/speech/route.js";
