@@ -31,10 +31,12 @@ export default defineConfig({
       // etc.), which makes provider imports fail during collection.
       "**/.claude/**",
       "**/dist/**",
-      // These files use node:test (not vitest) — they're run separately by the
-      // CI pipeline's node:test step and must be excluded from vitest collection.
+      // These node:test files are executed with node --test, not by Vitest.
       "**/kimchi.test.js",
       "**/kimchi-strip-reasoning.test.js",
+      "**/nvidia-params.test.js",
+      // Live network test — hits the real MiMo bootstrap endpoint; skip in unit runs.
+      "**/mimo-free.live.test.js",
     ],
     // Allow many it.concurrent cases (real provider smoke runs ~50 providers in parallel)
     maxConcurrency: 60,
