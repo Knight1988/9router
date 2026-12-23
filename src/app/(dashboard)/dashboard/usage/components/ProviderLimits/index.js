@@ -261,7 +261,7 @@ export default function ProviderLimits() {
     providerFilteredConnections: 0,
   });
 
-  const intervalRef = useRef(null);
+  const hiddenSinceRef = useRef(null);
   const tickCountRef = useRef(0);
 
   const fetchConnections = useCallback(
@@ -995,30 +995,8 @@ export default function ProviderLimits() {
   }, [quotaVisibility, updateQuotaVisibility]);
 
   // Single consolidated auto-refresh ticker.
-  // One 1s interval drives both the countdown and the 60s refresh trigger.
-  // The ticker skips work while the tab is hidden (no background API calls, no
-  // double timers when the page is opened in a background tab and later focused).
-  // On returning to the tab after a full interval, refresh immediately (stale-gated).
-  // Single interval id + single listener, cleaned up together → no orphan/leak.
-  useEffect(() => {
-    if (!hasHydratedAutoRefresh || !autoRefresh) {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
-      return;
-    }
-
-    secondsLeftRef.current = 60;
-    setCountdown(60);
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [autoRefresh, refreshAll, hasHydratedAutoRefresh]);
-
-  // Single consolidated auto-refresh ticker.
-  // One 1s interval drives both the countdown and the 60s refresh trigger.
+  // One 1s interval drives the 60s refresh trigger; the visible countdown is
+  // rendered by <RefreshCountdown> so this component does not re-render each tick.
   // The ticker skips work while the tab is hidden (no background API calls, no
   // double timers when the page is opened in a background tab and later focused).
   // On returning to the tab after a full interval, refresh immediately (stale-gated).
@@ -1026,17 +1004,15 @@ export default function ProviderLimits() {
   useEffect(() => {
     if (!hasHydratedAutoRefresh || !autoRefresh) return;
 
-    secondsLeftRef.current = 60;
-    setCountdown(60);
+    let secondsLeft = 60;
 
     const id = setInterval(() => {
       if (document.hidden) return;            // pause while hidden
-      secondsLeftRef.current -= 1;
-      if (secondsLeftRef.current <= 0) {
-        secondsLeftRef.current = 60;
+      secondsLeft -= 1;
+      if (secondsLeft <= 0) {
+        secondsLeft = 60;
         tickerRefreshRef.current?.();         // lightweight GET snapshot; falls back to full refresh
       }
-      setCountdown(secondsLeftRef.current);
     }, 1000);
 
     const onVisibility = () => {
@@ -1047,11 +1023,10 @@ export default function ProviderLimits() {
         hiddenSinceRef.current = null;
         if (hiddenMs >= REFRESH_INTERVAL_MS) {
           // Tab was hidden for a full interval — data may be stale; refresh immediately.
-          secondsLeftRef.current = 60;
-          setCountdown(60);
+          secondsLeft = 60;
           tickerRefreshRef.current?.();       // lightweight on tab return too
         }
-        // Shorter hide: leave secondsLeftRef as-is; the ticker resumes from the paused value.
+        // Shorter hide: leave secondsLeft as-is; the ticker resumes from the paused value.
       }
     };
     document.addEventListener("visibilitychange", onVisibility);

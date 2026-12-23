@@ -151,7 +151,6 @@ export async function handleImageGenerationCore({
           headers: retryHeaders,
           body: serializeRequestBody(retryBody),
         }, { maxRetries: 2, baseDelay: 1000 });
-        providerResponse = retryResult;
       } catch {
         log?.warn?.("TOKEN", `${provider.toUpperCase()} | retry after refresh failed`);
       }
