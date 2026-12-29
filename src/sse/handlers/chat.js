@@ -8,7 +8,8 @@ import {
   isValidApiKey,
 } from "../services/auth.js";
 import { handleAntigravityQuotaError, clearAntigravityStrikes } from "../services/antigravityQuota.js";
-import { getSettings } from "@/lib/localDb";
+import { getSettings, getComboByName } from "@/lib/localDb";
+import { getCombos } from "@/lib/db/repos/combosRepo.js";
 import { getModelInfo, getComboModels } from "../services/model.js";
 import { handleChatCore } from "open-sse/handlers/chatCore.js";
 import { DEFAULT_HEADROOM_URL } from "@/lib/headroom/detect";
@@ -18,19 +19,17 @@ import { errorResponse, unavailableResponse } from "open-sse/utils/error.js";
 import { classifyClaudeError } from "open-sse/utils/claudeCloaking.js";
 import { upstreamResponseHeaders } from "open-sse/utils/upstreamHeaders.js";
 import { handleComboChat, handleFusionChat, detectRequiredCapabilities } from "open-sse/services/combo.js";
-import { augmentModelsWithCapacityAdapter, withCapacityAdapterStripping, getActiveAdapterStrategy } from "open-sse/services/capacityAdapter.js";
+import {
+  augmentModelsWithCapacityAdapter, withCapacityAdapterStripping, getActiveAdapterStrategy,
+  createCapabilityRanker, CAPABILITY_TIER,
+} from "open-sse/services/capacityAdapter.js";
 import { handleBypassRequest } from "open-sse/utils/bypassHandler.js";
-import { HTTP_STATUS, HEARTBEAT_INTERVAL_MS } from "open-sse/config/runtimeConfig.js";
-import { SSE_HEARTBEAT_COMMENT, SSE_HEADERS_CORS } from "open-sse/utils/sseConstants.js";
+import { HTTP_STATUS } from "open-sse/config/runtimeConfig.js";
 import { detectFormatByEndpoint } from "open-sse/translator/formats.js";
 import { resolveSessionIdentity } from "open-sse/utils/sessionManager.js";
 import * as log from "../utils/logger.js";
 import { updateProviderCredentials, checkAndRefreshToken } from "../services/tokenRefresh.js";
 import { getProjectIdForConnection } from "open-sse/services/projectId.js";
-import { compactBodyIfNeeded } from "open-sse/utils/contextCompactor.js";
-import { getOpenClaudeResetsAtMs } from "open-sse/services/openClaudeQuota.js";
-import { checkRateLimit } from "../utils/rateLimiter.js";
-import { getEffectiveSmartPriority } from "@/lib/smartRouting/getEffectivePriority.js";
 import { stripModelContextMarker } from "open-sse/utils/modelMarkers.js";
 import { getKeyAccessContext, enforceKeyAccess, filterAdapterModels } from "../services/keyAccess.js";
 import { resolveSmartChoice } from "../services/systemoneRouter.js";
@@ -132,102 +131,23 @@ export async function handleChat(request, clientRawRequest = null) {
     body.model = modelStr;
   }
 
-  // Rate limit per API key (30 req/min sliding window)
-  if (apiKey) {
-    const { allowed, retryAfter } = checkRateLimit(apiKey);
-    if (!allowed) {
-      log.warn("RATE_LIMIT", `API key ${log.maskKey(apiKey)} exceeded 30 req/min — retry in ${retryAfter}s`);
-      return new Response(
-        JSON.stringify({ error: { message: "Rate limit exceeded: 30 requests per minute", type: "rate_limit_error", code: "rate_limit_exceeded" } }),
-        { status: 429, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Retry-After": String(retryAfter) } }
-      );
-    }
-  }
-
-  // Auto-compact context if enabled and not an internal compaction call
-  if (settings.autoCompactEnabled && !body._isInternalCompaction) {
-    try {
-      await compactBodyIfNeeded({ body, endpoint: request.url, settings, log });
-    } catch (err) {
-      log.warn("COMPACT", `Auto-compact failed, continuing with original context: ${err.message}`);
-    }
-  }
-
   // Bypass naming/warmup requests before combo rotation to avoid wasting rotation slots
   const userAgent = request?.headers?.get("user-agent") || "";
   const bypassResponse = handleBypassRequest(body, modelStr, userAgent, !!settings.ccFilterNaming);
   if (bypassResponse) return bypassResponse.response || bypassResponse;
 
-  const requiredCapabilities = detectRequiredCapabilities(body);
-
-  // Check if model is a combo (has multiple models with fallback)
+  const context = { clientRawRequest, request, apiKey, settings, keyAccess, sessionId };
+  // Preserve nested combo boundaries for capability ranking, round-robin state, and deferred fallbacks.
+  // getComboModels() intentionally flattens leaves for ordinary model resolution, so routing must
+  // enter the combo with its raw members when the target itself is a named combo.
+  const rawCombo = !modelStr.includes("/") ? await getComboByName(modelStr) : null;
+  if (rawCombo?.models?.length) return handleChatCombo(body, modelStr, rawCombo.models, context);
   const comboModels = await getComboModels(modelStr);
-  if (comboModels) {
-    // Check for combo-specific strategy first, fallback to global
-    const comboStrategies = settings.comboStrategies || {};
-    const comboSpecificStrategy = comboStrategies[modelStr]?.fallbackStrategy;
-    const comboStrategy = comboSpecificStrategy || settings.comboStrategy || "fallback";
-    const augmentedModels = await filterAdapterModels(keyAccess, augmentModelsWithCapacityAdapter(comboModels, requiredCapabilities, settings), comboModels);
-    const adapterAdded = augmentedModels.filter((m) => !comboModels.includes(m));
-
-    if (comboStrategy === "fusion") {
-      log.info("CHAT", `Combo "${modelStr}" with ${comboModels.length} models (strategy: fusion)`);
-      // Fusion panels do non-streaming synthesis internally — no heartbeat needed.
-      return handleFusionChat({
-        body,
-        models: comboModels,
-        handleSingleModel: (b, m, isPanel) => {
-          let cleanRawReq = clientRawRequest;
-          if (isPanel && clientRawRequest) {
-            const { tools, tool_choice, ...cleanBody } = clientRawRequest.body || {};
-            cleanRawReq = { ...clientRawRequest, body: cleanBody };
-          }
-          return handleSingleModelChat(b, m, cleanRawReq, request, apiKey, { skipHeartbeat: true });
-        },
-        log,
-        comboName: modelStr,
-        judgeModel: comboStrategies[modelStr]?.judgeModel,
-        tuning: comboStrategies[modelStr]?.fusionTuning,
-      });
-    }
-
-    const comboStickyLimit = settings.comboStickyRoundRobinLimit;
-    const comboCfg = comboStrategies[modelStr] || {};
-    log.info("CHAT", `Combo "${modelStr}" with ${augmentedModels.length} models (strategy: ${comboStrategy}, sticky: ${comboStickyLimit})`);
-    // For streaming combo requests, wrap handleComboChat in a heartbeat stream so
-    // the client sees activity immediately while model cycling + detectContent() runs.
-    // handleSingleModelChat uses skipHeartbeat:true so handleComboChat can still
-    // observe real error statuses and cycle to the next model.
-    const isStreaming = body.stream !== false;
-    const comboResult = handleComboChat({
-      body,
-      models: augmentedModels,
-      handleSingleModel: withCapacityAdapterStripping(
-        (b, m) => handleSingleModelChat(b, m, clientRawRequest, request, apiKey, { skipHeartbeat: true }),
-        adapterAdded
-      ),
-      log,
-      comboName: modelStr,
-      comboStrategy,
-      comboStickyLimit,
-      sessionId,
-      smartPolicy: comboCfg.smartPolicy || "smart",
-      sessionSticky: comboCfg.sessionSticky !== false,
-      confidenceThreshold: typeof comboCfg.confidenceThreshold === "number" ? comboCfg.confidenceThreshold : 0.8,
-      resolveSmartChoice: comboStrategy === "smart"
-        ? (b, m) => resolveSmartChoice({
-            body: b,
-            models: m,
-            routerModel: comboCfg.routerModel,
-            log,
-          })
-        : null,
-    });
-    return isStreaming ? wrapComboWithHeartbeat(comboResult) : comboResult;
-  }
+  if (comboModels) return handleChatCombo(body, modelStr, comboModels, context);
 
   // Single model request — may still switch to a capacity-adapter model if the
   // target lacks a capability the request needs (e.g. no vision, request has an image).
+  const requiredCapabilities = detectRequiredCapabilities(body);
   const soloAugmented = await filterAdapterModels(keyAccess, augmentModelsWithCapacityAdapter([modelStr], requiredCapabilities, settings), [modelStr]);
   if (soloAugmented.length > 1) {
     const adapterAdded = soloAugmented.filter((m) => m !== modelStr);
@@ -236,7 +156,7 @@ export async function handleChat(request, clientRawRequest = null) {
       body,
       models: soloAugmented,
       handleSingleModel: withCapacityAdapterStripping(
-        (b, m) => handleSingleModelChat(b, m, clientRawRequest, request, apiKey),
+        (b, m) => handleSingleModelChat(b, m, context),
         adapterAdded
       ),
       log,
@@ -245,135 +165,104 @@ export async function handleChat(request, clientRawRequest = null) {
     });
   }
 
-  return handleSingleModelChat(body, modelStr, clientRawRequest, request, apiKey, { requestedModel: contextMarker ? `${modelStr.slice(modelStr.indexOf("/") + 1)}[${contextMarker}]` : null });
+  return handleSingleModelChat(body, modelStr, context, contextMarker ? `${modelStr.slice(modelStr.indexOf("/") + 1)}[${contextMarker}]` : null);
 }
 
-/**
- * Wrap a combo Response promise (from handleComboChat) in a heartbeat ReadableStream.
- * The heartbeat stream sends ": heartbeat\n\n" comments immediately and every
- * HEARTBEAT_INTERVAL_MS, keeping the client connection alive while model cycling
- * and detectContent() run. Once handleComboChat resolves, the real SSE body is
- * piped through. On failure, an SSE error event is sent before closing.
- *
- * @param {Promise<Response>} comboPromise
- * @returns {Response}
- */
-function wrapComboWithHeartbeat(comboPromise) {
-  const encoder = new TextEncoder();
-  const heartbeatStream = new ReadableStream({
-    start(controller) {
-      controller.enqueue(encoder.encode(SSE_HEARTBEAT_COMMENT));
-      const timer = setInterval(() => {
-        try { controller.enqueue(encoder.encode(SSE_HEARTBEAT_COMMENT)); } catch { clearInterval(timer); }
-      }, HEARTBEAT_INTERVAL_MS);
+// Top-level and nested combos share one request snapshot, but never share an active path.
+async function handleChatCombo(body, modelStr, comboModels, context) {
+  const { clientRawRequest, settings, keyAccess, sessionId, deferUnsupported } = context;
+  if (!Array.isArray(comboModels)) return errorResponse(HTTP_STATUS.BAD_REQUEST, "Invalid combo members");
+  const path = new Set(context.path).add(modelStr);
+  const members = comboModels.filter((m) => typeof m === "string" && m && !path.has(m));
+  if (!members.length) return errorResponse(HTTP_STATUS.BAD_REQUEST, "No reachable combo members");
 
-      Promise.resolve(comboPromise)
-        .then(async (finalResponse) => {
-          clearInterval(timer);
-          if (finalResponse.ok) {
-            try {
-              const reader = finalResponse.body.getReader();
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                controller.enqueue(value);
-              }
-            } catch { /* client disconnected */ }
-          } else {
-            try {
-              const errBody = await finalResponse.clone().json().catch(() => null);
-              const errMsg = errBody?.error?.message || errBody?.error || finalResponse.statusText || "All models unavailable";
-              const sseError = `data: ${JSON.stringify({ error: { message: errMsg, type: "service_unavailable" } })}\n\n`;
-              controller.enqueue(encoder.encode(sseError));
-              controller.enqueue(encoder.encode("data: [DONE]\n\n"));
-            } catch { /* ignore */ }
-          }
-          controller.close();
-        })
-        .catch(() => { clearInterval(timer); try { controller.close(); } catch { } });
-    },
-    cancel() { /* cleanup handled by catch branches above */ }
-  });
-  return new Response(heartbeatStream, { headers: SSE_HEADERS_CORS });
-}
+  const comboCfg = settings.comboStrategies?.[modelStr] || {};
+  const comboStrategy = comboCfg.fallbackStrategy || settings.comboStrategy || "fallback";
+  const required = detectRequiredCapabilities(body);
+  let comboLookup = context.comboLookup;
+  if (!comboLookup && required.size && members.some((m) => !m.includes("/"))) {
+    comboLookup = Object.fromEntries((await getCombos()).map((c) => [c.name, c.models]));
+  }
+  const capabilityRank = required.size ? createCapabilityRanker(required, comboLookup, path) : null;
+  const child = { ...context, path, comboLookup, deferUnsupported: null };
+  if (comboStrategy === "fusion") {
+    const panel = [];
+    const remaining = [];
+    for (const member of members) {
+      if (deferUnsupported && capabilityRank?.(member) === CAPABILITY_TIER.UNSUPPORTED) remaining.push(member);
+      else panel.push(member);
+    }
 
-/**
- * Handle single model chat request
- */
-async function handleSingleModelChat(body, modelStr, clientRawRequest = null, request = null, apiKey = null, { skipHeartbeat = false, requestedModel = null } = {}) {
-  const modelInfo = await getModelInfo(modelStr);
-
-  // If provider is null, the model string is not a provider/model pair.
-  // Sub-combos are already expanded to leaves by getComboModels before handleComboChat
-  // calls handleSingleModelChat, so reaching here with provider=null means the entry
-  // is genuinely malformed (not a combo, not a valid alias).
-  if (!modelInfo.provider) {
-    const comboModels = await getComboModels(modelStr);
-    if (comboModels) {
-      const chatSettings = await getSettings();
-      // Check for combo-specific strategy first, fallback to global
-      const comboStrategies = chatSettings.comboStrategies || {};
-      const comboSpecificStrategy = comboStrategies[modelStr]?.fallbackStrategy;
-      const comboStrategy = comboSpecificStrategy || chatSettings.comboStrategy || "fallback";
-      const requiredCapabilities = detectRequiredCapabilities(body);
-      // Nested combo (a combo member that is itself a combo): the access decision
-      // was made on the outer target; only drop adapter models the key may not call.
-      const keyAccess = await getKeyAccessContext(request);
-      const augmentedModels = await filterAdapterModels(keyAccess, augmentModelsWithCapacityAdapter(comboModels, requiredCapabilities, chatSettings), comboModels);
-      const adapterAdded = augmentedModels.filter((m) => !comboModels.includes(m));
-
-      if (comboStrategy === "fusion") {
-        log.info("CHAT", `Combo "${modelStr}" with ${comboModels.length} models (strategy: fusion)`);
-        return handleFusionChat({
-          body,
-          models: comboModels,
-          handleSingleModel: (b, m, isPanel) => {
-            let cleanRawReq = clientRawRequest;
-            if (isPanel && clientRawRequest) {
-              const { tools, tool_choice, ...cleanBody } = clientRawRequest.body || {};
-              cleanRawReq = { ...clientRawRequest, body: cleanBody };
-            }
-            return handleSingleModelChat(b, m, cleanRawReq, request, apiKey, { skipHeartbeat: true });
-          },
-          log,
-          comboName: modelStr,
-          judgeModel: comboStrategies[modelStr]?.judgeModel,
-          tuning: comboStrategies[modelStr]?.fusionTuning,
-        });
-      }
-
-      const comboStickyLimit = chatSettings.comboStickyRoundRobinLimit;
-      const comboCfg = comboStrategies[modelStr] || {};
-      const nestedSession = resolveSessionIdentity({ headers: clientRawRequest?.headers, body });
-      const nestedSessionId = nestedSession?.sessionId || null;
-      log.info("CHAT", `Combo "${modelStr}" with ${augmentedModels.length} models (strategy: ${comboStrategy}, sticky: ${comboStickyLimit})`);
-      const isStreaming2 = body.stream !== false;
-      const comboResult2 = handleComboChat({
+    // Buffer by seat: parallel replies, retries and late arrivals must not reorder the parent queue.
+    const deferred = new Map(panel.map((m) => [m, null]));
+    log.info("CHAT", `Combo "${modelStr}" with ${panel.length} models (strategy: fusion)`);
+    try {
+      return await handleFusionChat({
         body,
-        models: augmentedModels,
-        handleSingleModel: withCapacityAdapterStripping(
-          (b, m) => handleSingleModelChat(b, m, clientRawRequest, request, apiKey, { skipHeartbeat: true }),
-          adapterAdded
-        ),
+        models: panel,
+        handleSingleModel: (b, m, isPanel) => {
+          const next = deferUnsupported && deferred.has(m)
+            ? { ...child, deferUnsupported: (attempts) => deferred.set(m, attempts) }
+            : child;
+          if (!isPanel || !clientRawRequest) return handleSingleModelChat(b, m, next);
+          const { tools, tool_choice, ...cleanBody } = clientRawRequest.body || {};
+          return handleSingleModelChat(b, m, { ...next, clientRawRequest: { ...clientRawRequest, body: cleanBody } });
+        },
         log,
         comboName: modelStr,
-        comboStrategy,
-        comboStickyLimit,
-        sessionId: nestedSessionId,
-        smartPolicy: comboCfg.smartPolicy || "smart",
-        sessionSticky: comboCfg.sessionSticky !== false,
-        confidenceThreshold: typeof comboCfg.confidenceThreshold === "number" ? comboCfg.confidenceThreshold : 0.8,
-        resolveSmartChoice: comboStrategy === "smart"
-          ? (b, m) => resolveSmartChoice({
-              body: b,
-              models: m,
-              routerModel: comboCfg.routerModel,
-              log,
-            })
-          : null,
+        judgeModel: comboCfg.judgeModel,
+        tuning: comboCfg.fusionTuning,
       });
-      return isStreaming2 ? wrapComboWithHeartbeat(comboResult2) : comboResult2;
+    } finally {
+      // Send one batch per panel so the outer seat retains both child and local fallbacks.
+      const later = [...deferred.values()].filter(Boolean).flat();
+      if (remaining.length) {
+        later.push({
+          model: modelStr,
+          lastResort: true,
+          run: (b) => handleChatCombo(b, modelStr, remaining, { ...context, comboLookup, deferUnsupported: null }),
+        });
+      }
+      if (later.length) deferUnsupported(later);
     }
+  }
+
+  const augmented = augmentModelsWithCapacityAdapter(members, required, settings, capabilityRank);
+  // The outer key grants original members only; adapter additions still need explicit access.
+  const models = await filterAdapterModels(keyAccess, augmented, members);
+  const adapterAdded = models.filter((m) => !members.includes(m));
+  const comboStickyLimit = settings.comboStickyRoundRobinLimit;
+  log.info("CHAT", `Combo "${modelStr}" with ${models.length} models (strategy: ${comboStrategy}, sticky: ${comboStickyLimit})`);
+  return handleComboChat({
+    body, models, comboLookup, capabilityRank, deferUnsupported,
+    handleSingleModel: withCapacityAdapterStripping(
+      (b, m, defer) => handleSingleModelChat(b, m, defer ? { ...child, deferUnsupported: defer } : child),
+      adapterAdded
+    ),
+    log,
+    comboName: modelStr,
+    comboStrategy,
+    comboStickyLimit,
+    sessionId,
+    smartPolicy: comboCfg.smartPolicy || "smart",
+    sessionSticky: comboCfg.sessionSticky !== false,
+    confidenceThreshold: typeof comboCfg.confidenceThreshold === "number" ? comboCfg.confidenceThreshold : 0.8,
+    resolveSmartChoice: comboStrategy === "smart"
+      ? (b, m) => resolveSmartChoice({ body: b, models: m, routerModel: comboCfg.routerModel, log })
+      : null,
+  });
+}
+
+async function handleSingleModelChat(body, modelStr, context, requestedModel = null) {
+  const { clientRawRequest, request, apiKey, comboLookup, path } = context;
+  if (path?.has(modelStr)) return errorResponse(HTTP_STATUS.BAD_REQUEST, "Circular combo reference");
+  if (comboLookup && Object.hasOwn(comboLookup, modelStr) && !modelStr.includes("/")) {
+    return handleChatCombo(body, modelStr, comboLookup[modelStr], context);
+  }
+  const modelInfo = await getModelInfo(modelStr);
+  if (!modelInfo.provider) {
+    const comboModels = await getComboModels(modelStr);
+    if (comboModels) return handleChatCombo(body, modelStr, comboModels, context);
     log.warn("CHAT", "Invalid model format", { model: modelStr });
     return errorResponse(HTTP_STATUS.BAD_REQUEST, "Invalid model format");
   }
@@ -385,74 +274,7 @@ async function handleSingleModelChat(body, modelStr, clientRawRequest = null, re
   // Extract userAgent from request
   const userAgent = request?.headers?.get("user-agent") || "";
 
-  // Determine if this is a streaming request. Non-streaming responses return JSON
-  // immediately, so no heartbeat is needed. Streaming requests may block for 60-120s
-  // on detectContent() while a thinking model generates its first token — heartbeats
-  // keep the connection alive during that wait.
-  const isStreaming = body.stream !== false;
-
-  if (!isStreaming || skipHeartbeat) {
-    // Non-streaming path: unchanged — account fallback returns JSON synchronously.
-    // skipHeartbeat=true is used by combo cycling so handleComboChat can observe
-    // the real error status and cycle to the next model.
-    return _runAccountFallback({ provider, model, body, userAgent, request, clientRawRequest, apiKey, requestedModel });
-  }
-
-  // Streaming path: wrap the account fallback loop in a ReadableStream that emits
-  // SSE heartbeat comments every HEARTBEAT_INTERVAL_MS while waiting for detectContent().
-  // When content is found, the heartbeat stream is replaced by real SSE content.
-  // When all accounts are exhausted, an SSE error event is sent before closing.
-  const encoder = new TextEncoder();
-  const heartbeatStream = new ReadableStream({
-    start(controller) {
-      // Send the first heartbeat immediately so the client sees bytes right away.
-      controller.enqueue(encoder.encode(SSE_HEARTBEAT_COMMENT));
-      const timer = setInterval(() => {
-        try { controller.enqueue(encoder.encode(SSE_HEARTBEAT_COMMENT)); } catch { clearInterval(timer); }
-      }, HEARTBEAT_INTERVAL_MS);
-
-      // Run the account fallback loop in the background. We don't await this so
-      // the Response can be returned immediately with the heartbeat stream.
-      _runAccountFallback({ provider, model, body, userAgent, request, clientRawRequest, apiKey, requestedModel })
-        .then(async (finalResponse) => {
-          clearInterval(timer);
-          if (finalResponse.ok) {
-            try {
-              const reader = finalResponse.body.getReader();
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                controller.enqueue(value);
-              }
-            } catch { /* client disconnected */ }
-          } else {
-            // All accounts exhausted — surface error as SSE event so clients can surface it.
-            try {
-              const errBody = await finalResponse.clone().json().catch(() => null);
-              const errMsg = errBody?.error?.message || errBody?.error || finalResponse.statusText || "All accounts unavailable";
-              const sseError = `data: ${JSON.stringify({ error: { message: errMsg, type: "service_unavailable" } })}\n\n`;
-              controller.enqueue(encoder.encode(sseError));
-              controller.enqueue(encoder.encode("data: [DONE]\n\n"));
-            } catch { /* ignore encoding errors */ }
-          }
-          controller.close();
-        })
-        .catch(() => { clearInterval(timer); try { controller.close(); } catch { } });
-    },
-    cancel() {
-      // Client disconnected — cleanup is handled by the catch branches above.
-    }
-  });
-
-  return new Response(heartbeatStream, { headers: SSE_HEADERS_CORS });
-}
-
-/**
- * Core account fallback loop — tries provider accounts in sequence, returning the
- * first successful Response or the last error Response when all accounts are exhausted.
- * Used by both the streaming heartbeat wrapper and the non-streaming path.
- */
-async function _runAccountFallback({ provider, model, body, userAgent, request, clientRawRequest, apiKey, requestedModel }) {
+  // Try with available accounts (fallback on errors)
   const excludeConnectionIds = new Set();
   let lastError = null;
   let lastStatus = null;
@@ -498,6 +320,7 @@ async function _runAccountFallback({ provider, model, body, userAgent, request, 
     const result = await handleChatCore({
       body: { ...body, model: `${provider}/${model}` },
       modelInfo: { provider, model },
+      accountChanged: excludeConnectionIds.size > 0,
       credentials: refreshedCredentials,
       log,
       clientRawRequest,
@@ -553,18 +376,9 @@ async function _runAccountFallback({ provider, model, body, userAgent, request, 
       : null;
     if (claudeError?.requestScoped) return result.response;
 
-    let resetsAtMs = result.resetsAtMs || claudeError?.resetsAtMs;
-
-    // open-claude returns 402 on quota exhaustion; the body has no reset time but the
-    // usage API exposes period_reset_at. Plumb it as resetsAtMs so the cooldown matches
-    // the actual 2h quota window (capped at MAX_RATE_LIMIT_COOLDOWN_MS = 30 min) instead
-    // of the generic 2-minute fallback.
-    if (!resetsAtMs && provider === "open-claude" && result.status === 402) {
-      resetsAtMs = await getOpenClaudeResetsAtMs(credentials._connection || credentials);
-    }
-
     // Antigravity 409/429: refresh live quota to get exact resetAt before locking
     let quotaResetMs = null;
+    let resetsAtMs = result.resetsAtMs || claudeError?.resetsAtMs;
     if (provider === "antigravity" && (result.status === 409 || result.status === 429)) {
       quotaResetMs = await handleAntigravityQuotaError(
         credentials.connectionId, result.status, model,

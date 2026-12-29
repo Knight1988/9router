@@ -34,7 +34,7 @@ export function parseSSELine(line, format = null, counters = null) {
   } catch (error) {
     if (counters && data.length > 0) counters.parseFailCount++;
     if (data.length > 0 && data.length < 1000) {
-      console.log(`[WARN] Failed to parse SSE line (${data.length} chars): ${data.substring(0, 100)}...`);
+      console.log(`[WARN] Failed to parse SSE line (${data.length} chars)`);
     }
     return null;
   }

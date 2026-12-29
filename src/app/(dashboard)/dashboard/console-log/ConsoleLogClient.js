@@ -4,38 +4,45 @@ import { useState, useEffect, useRef } from "react";
 import { Card, Button } from "@/shared/components";
 import { CONSOLE_LOG_CONFIG } from "@/shared/constants/config";
 
-const LOG_LEVEL_COLORS = {
-  LOG: "text-green-600 dark:text-green-400",
-  INFO: "text-blue-700 dark:text-blue-400",
-  WARN: "text-amber-700 dark:text-amber-400",
-  ERROR: "text-red-700 dark:text-red-400",
-  DEBUG: "text-purple-700 dark:text-purple-400",
+const GREEN = "text-[#23D18B]";
+const YELLOW = "text-[#E5E510]";
+const RED = "text-[#F87171]";
+const MAGENTA = "text-[#D9A9EC]";
+const MUTED = "text-[#9CA3AF]";
+
+const LEVEL_COLORS = {
+  log: GREEN,
+  info: GREEN,
+  warn: YELLOW,
+  error: RED,
+  debug: MAGENTA,
 };
 
-function colorLine(line) {
-  const match = line.match(/\[(\w+)\]/g);
-  const levelTag = match ? match[1]?.replace(/\[|\]/g, "") : null;
-  const color = LOG_LEVEL_COLORS[levelTag] || "text-green-600 dark:text-green-400";
-  return <span className={color}>{line}</span>;
+const CONTEXT_COLOR = "text-[#7FB4CA]";
+
+// "[12:34:56] " | symbols before the tag | "[CONTEXT]" | message
+const LINE_RE = /^(\[\d{1,2}:\d{2}:\d{2}\]\s*)?(?:([^\w[\]]*)(\[[A-Za-z][^\]\n]*\]))?([\s\S]*)$/;
+
+function renderEntry({ line, level }) {
+  const [, time, symbol, context, message] = line.match(LINE_RE);
+  return (
+    <span className={LEVEL_COLORS[level] || LEVEL_COLORS.log}>
+      {time && <span className={MUTED}>{time}</span>}
+      {symbol}
+      {context && <span className={CONTEXT_COLOR}>{context}</span>}
+      {message}
+    </span>
+  );
 }
 
-// Format a log entry for display. New entries are {ts, text} objects from the server;
-// the ts is rendered in the browser's own timezone. Plain strings are passed through
-// unchanged for hot-reload safety.
-function formatEntry(entry) {
-  if (typeof entry === "string") return entry;
-  const t = new Date(entry.ts).toLocaleTimeString("en-US", { hour12: false });
-  return `[${t}] ${entry.text}`;
-}
-
-export default function ConsoleLogClient({ endpoint = "/api/translator/console-logs" }) {
+export default function ConsoleLogClient() {
   const [logs, setLogs] = useState([]);
   const [connected, setConnected] = useState(false);
   const logRef = useRef(null);
 
   const handleClear = async () => {
     try {
-      await fetch(endpoint, { method: "DELETE" });
+      await fetch("/api/translator/console-logs", { method: "DELETE" });
       // UI cleared via SSE "clear" event
     } catch (err) {
       console.error("Failed to clear console logs:", err);
@@ -43,7 +50,7 @@ export default function ConsoleLogClient({ endpoint = "/api/translator/console-l
   };
 
   useEffect(() => {
-    const es = new EventSource(`${endpoint}/stream`);
+    const es = new EventSource("/api/translator/console-logs/stream");
 
     es.onopen = () => setConnected(true);
 
@@ -69,7 +76,7 @@ export default function ConsoleLogClient({ endpoint = "/api/translator/console-l
     es.onerror = () => setConnected(false);
 
     return () => es.close();
-  }, [endpoint]);
+  }, []);
 
   // Auto-scroll to bottom on new logs
   useEffect(() => {
@@ -87,14 +94,14 @@ export default function ConsoleLogClient({ endpoint = "/api/translator/console-l
         </div>
         <div
           ref={logRef}
-          role="log" aria-live="polite" className="bg-surface-2 rounded-b-[14px] p-4 text-xs font-mono h-[calc(100dvh-14rem)] min-h-[280px] overflow-y-auto"
+          role="log" aria-live="polite" className="bg-[#38383A] rounded-b-[14px] p-4 text-xs font-mono h-[calc(100dvh-14rem)] min-h-[280px] overflow-y-auto"
         >
           {logs.length === 0 ? (
-            <span className="text-text-muted">No console logs yet.</span>
+            <span className={MUTED}>No console logs yet.</span>
           ) : (
             <div className="space-y-0.5">
-              {logs.map((line, i) => (
-                <div key={i}>{colorLine(formatEntry(line))}</div>
+              {logs.map((entry, i) => (
+                <div key={i}>{renderEntry(entry)}</div>
               ))}
             </div>
           )}

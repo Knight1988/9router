@@ -21,60 +21,6 @@ const PROVIDER_ORDER = [
   ...Object.keys(APIKEY_PROVIDERS),
 ];
 
-// Note: NO_AUTH_PROVIDER_IDS and LIVE_CATALOG_PROVIDERS imported from selectableModels.
-// TechOpenClaw preserves an intentional empty DB catalog.
-
-// Providers with per-account live catalogs live in selectableModels so the Combo
-// picker, the CLI-tool cards and /api/providers/[id]/models cannot drift apart
-// (commandcode models were unreachable from the cards for exactly that reason).
-
-// Fetch a provider's account-scoped catalog for every active connection and merge
-// the results. Entries collapse by model id on purpose: two connections of the
-// same provider produce the same picker value (`alias/id`), so keeping the first
-// avoids duplicate rows. There is no per-connection metadata to preserve beyond
-// {id,name}. null means unavailable; preserveEmpty distinguishes an empty saved
-// catalog from a failed request without changing other providers' fallback behavior.
-function useLiveProviderModels(isOpen, connectionIds, label, preserveEmpty = false) {
-  const [models, setModels] = useState(null);
-  const idsKey = (connectionIds ?? []).join("|");
-
-  useEffect(() => {
-    const ids = idsKey ? idsKey.split("|") : [];
-    if (!isOpen || ids.length === 0) {
-      setModels(null);
-      return undefined;
-    }
-
-    let cancelled = false;
-    Promise.all(ids.map(async (connectionId) => {
-      const response = await fetch(`/api/providers/${connectionId}/models`, { cache: "no-store" });
-      if (!response.ok) return null;
-      const data = await response.json();
-      return Array.isArray(data.models) ? data.models : null;
-    }))
-      .then((modelLists) => {
-        if (cancelled) return;
-        const validLists = modelLists.filter(Array.isArray);
-        if (validLists.length === 0) { setModels(null); return; }
-        const seen = new Set();
-        setModels(validLists.flat().filter((model) => {
-          if (!model?.id || seen.has(model.id)) return false;
-          seen.add(model.id);
-          return true;
-        }));
-      })
-      .catch((error) => {
-        // Do not hide the static fallback when the account catalog is unavailable.
-        console.warn(`Unable to load ${label} models for selector:`, error);
-        if (!cancelled) setModels(null);
-      });
-
-    return () => { cancelled = true; };
-  }, [isOpen, idsKey, label]);
-
-  return preserveEmpty ? models : (models || []);
-}
-
 export default function ModelSelectModal({
   isOpen,
   onClose,
@@ -95,16 +41,19 @@ export default function ModelSelectModal({
 }) {
   // Live-fetched connections on modal open, fallback to activeProviders prop
   const [fetchedConnections, setFetchedConnections] = useState(null);
+  const [liveModelsByProvider, setLiveModelsByProvider] = useState({});
 
   const fetchConnections = async () => {
     try {
-      const res = await fetch("/api/providers");
+      const res = await fetch("/api/providers?include=models", { cache: "no-store" });
       if (!res.ok) throw new Error(`Failed to fetch providers: ${res.status}`);
       const data = await res.json();
       setFetchedConnections(data.connections || []);
+      setLiveModelsByProvider(data.liveModels || {});
     } catch (error) {
       console.error("Error fetching providers in ModelSelectModal:", error);
       setFetchedConnections([]);
+      setLiveModelsByProvider({});
     }
   };
 
@@ -138,34 +87,6 @@ export default function ModelSelectModal({
   const [providerNodes, setProviderNodes] = useState([]);
   const [customModels, setCustomModels] = useState([]);
   const [disabledModels, setDisabledModels] = useState({});
-  // Cursor and Cline expose the usable catalog per account, so the static catalog is
-  // kept only as a fallback: it goes stale quickly and entitlements differ per account.
-  // Single map driven by LIVE_CATALOG_PROVIDERS so the constant cannot drift
-  // from the memos below; per-provider arrays stay referentially stable unless
-  // activeProviders itself changes.
-  const liveConnectionIdsByProvider = useMemo(() => {
-    const map = Object.fromEntries(LIVE_CATALOG_PROVIDERS.map((id) => [id, []]));
-    for (const p of filteredActiveProviders) {
-      if (p?.id && Object.prototype.hasOwnProperty.call(map, p.provider)) map[p.provider].push(p.id);
-    }
-    return map;
-  }, [filteredActiveProviders]);
-  const cursorConnectionIds = liveConnectionIdsByProvider.cursor;
-  const clineConnectionIds = liveConnectionIdsByProvider.cline;
-  const clinepassConnectionIds = liveConnectionIdsByProvider.clinepass;
-  const zedConnectionIds = liveConnectionIdsByProvider.zed;
-  const claudeConnectionIds = liveConnectionIdsByProvider.claude;
-  const commandcodeConnectionIds = liveConnectionIdsByProvider.commandcode;
-
-  const cursorModels = useLiveProviderModels(isOpen, cursorConnectionIds, "Cursor");
-  const clineModels = useLiveProviderModels(isOpen, clineConnectionIds, "Cline");
-  const clinepassModels = useLiveProviderModels(isOpen, clinepassConnectionIds, "ClinePass");
-  const zedModels = useLiveProviderModels(isOpen, zedConnectionIds, "Zed");
-  const techopenclawModels = useLiveProviderModels(isOpen, liveConnectionIdsByProvider.techopenclaw, "TechOpenClaw", true);
-  const claudeModels = useLiveProviderModels(isOpen, claudeConnectionIds, "Claude");
-  const commandcodeModels = useLiveProviderModels(isOpen, commandcodeConnectionIds, "CommandCode");
-
-
   const fetchCombos = async () => {
     try {
       const res = await fetch("/api/combos");
@@ -235,18 +156,6 @@ export default function ModelSelectModal({
   // Group models by provider with priority order
   const groupedModels = useMemo(() => {
     const groups = {};
-    // Keyed by provider id so a provider added to LIVE_CATALOG_PROVIDERS only needs
-    // its connection ids above, not another ternary.
-    const liveModelsByProvider = {
-      cursor: cursorModels,
-      cline: clineModels,
-      clinepass: clinepassModels,
-      zed: zedModels,
-      claude: claudeModels,
-      commandcode: commandcodeModels,
-      techopenclaw: techopenclawModels,
-    };
-
     // Kinds where the provider IS the model (no per-model selection needed)
     const PROVIDER_AS_MODEL_KINDS = new Set(["webSearch", "webFetch"]);
     // For these kinds, providers without hardcoded models can still be picked (provider-as-model fallback)
@@ -307,6 +216,8 @@ export default function ModelSelectModal({
         return;
       }
 
+      const live = LIVE_CATALOG_PROVIDERS.includes(providerId) && liveModelsByProvider[providerId];
+      const catalog = live?.length ? live : getModelsByProviderId(providerId);
       if (providerInfo.passthroughModels) {
         const aliasModels = Object.entries(modelAliases)
           .filter(([, fullModel]) => fullModel.startsWith(`${alias}/`))
@@ -326,20 +237,12 @@ export default function ModelSelectModal({
           }));
 
         // For typed kinds, only include hardcoded typed models (aliases are typically LLM-only and lack type info)
-        const hardcodedFallback = getModelsByProviderId(providerId)
-          .filter((m) => !m.type || m.type === "llm")
-          .map((m) => ({ id: m.id, name: m.name, value: `${alias}/${m.id}` }));
-        const aliasIds = new Set(aliasModels.map((m) => m.id));
-        const combined_base = [
-          ...aliasModels,
-          ...hardcodedFallback.filter((m) => !aliasIds.has(m.id)),
-        ];
-        let combined = combined_base;
+        let combined = aliasModels;
         if (kindFilter && TYPED_KINDS.has(kindFilter)) {
           const registeredTyped = customRegisteredModels.filter((m) => getModelKind(m) === kindFilter);
           combined = [
             ...registeredTyped,
-            ...getModelsByProviderId(providerId)
+            ...catalog
             .filter((m) => getModelKind(m) === kindFilter)
             .map((m) => ({ id: m.id, name: m.name, value: `${alias}/${m.id}`, kind: getModelKind(m) }))
             .filter((m) => !registeredTyped.some((registered) => registered.value === m.value)),
@@ -353,7 +256,7 @@ export default function ModelSelectModal({
           // LLM/null kind: merge hardcoded models (e.g. mimo-free → mimo-auto) with user-added models
           const registeredLlms = customRegisteredModels.filter((m) => !getModelKind(m) || getModelKind(m) === "llm");
           const seen = new Set([...aliasModels, ...registeredLlms].map((m) => m.value));
-          const hardcoded = getModelsByProviderId(providerId)
+          const hardcoded = catalog
             .filter((m) => !getModelKind(m) || getModelKind(m) === "llm")
             .map((m) => ({ id: m.id, name: m.name, value: `${alias}/${m.id}`, kind: getModelKind(m) }))
             .filter((m) => !seen.has(m.value));
@@ -422,15 +325,8 @@ export default function ModelSelectModal({
           hasModels: mergedModels.length > 0,
         };
       } else {
-        const liveEntry = liveModelsByProvider[providerId];
-        const liveModels = Array.isArray(liveEntry) ? liveEntry : [];
-        // techopenclaw reports an intentionally empty saved catalog as [] (not null);
-        // that must not resurrect the bundled fallback list.
-        const hardcodedModels = (liveEntry === null || liveEntry === undefined) || liveModels.length === 0
-          ? (providerId === "techopenclaw" && Array.isArray(liveEntry) ? liveModels : getModelsByProviderId(providerId))
-          : liveModels;
         let allModels = buildStandardProviderModels({
-          alias, hardcodedModels, customModels: customModels, modelAliases: modelAliases, kindFilter,
+          alias, hardcodedModels: catalog, customModels: customModels, modelAliases: modelAliases, kindFilter,
         });
 
         // Provider-as-model fallback: providers that support the kind but have no hardcoded models
@@ -488,7 +384,7 @@ export default function ModelSelectModal({
     });
 
     return groups;
-  }, [filteredActiveProviders, modelAliases, allProviders, providerNodes, customModels, disabledModels, kindFilter, effectiveConnections, deactivatedProviderIds, cursorModels, clineModels, clinepassModels, zedModels, claudeModels, commandcodeModels, techopenclawModels]);
+  }, [filteredActiveProviders, modelAliases, allProviders, providerNodes, customModels, disabledModels, kindFilter, effectiveConnections, deactivatedProviderIds, liveModelsByProvider]);
 
   // Parse search query into structured query (regex, positive tokens, negative tokens)
   const parsedQuery = useMemo(() => parseSearchQuery(searchQuery), [searchQuery]);
@@ -500,15 +396,15 @@ export default function ModelSelectModal({
     return combos.filter(c => matchesSearch(c.name, parsedQuery));
   }, [combos, parsedQuery, kindFilter, capFilter]);
 
+  // Sort models alphabetically, with added models floated to top
+  const sortModels = (models) => {
+    const added = models.filter(m => addedModelValues.includes(m.value)).sort((a, b) => a.name.localeCompare(b.name));
+    const rest = models.filter(m => !addedModelValues.includes(m.value)).sort((a, b) => a.name.localeCompare(b.name));
+    return [...added, ...rest];
+  };
+
   // Filter models by search query (supports substring, regex, and negation !token / -token)
   const filteredGroups = useMemo(() => {
-    // Sort models alphabetically, with added models floated to top
-    const sortModels = (models) => {
-      const added = models.filter(m => addedModelValues.includes(m.value)).sort((a, b) => a.name.localeCompare(b.name));
-      const rest = models.filter(m => !addedModelValues.includes(m.value)).sort((a, b) => a.name.localeCompare(b.name));
-      return [...added, ...rest];
-    };
-
     const filtered = {};
     Object.entries(groupedModels).forEach(([providerId, group]) => {
       let models = group.models;
@@ -546,7 +442,7 @@ export default function ModelSelectModal({
     });
 
     return filtered;
-  }, [groupedModels, parsedQuery, addedModelValues, allowProviderWildcard, capFilter, getCaps]);
+  }, [groupedModels, parsedQuery, addedModelValues, allowProviderWildcard]);
 
   // Visible models available for batch actions (excluding placeholders)
   const visibleModels = useMemo(() => {
@@ -749,7 +645,6 @@ export default function ModelSelectModal({
               <div className="flex items-center gap-1.5 mb-1.5 sticky top-0 bg-surface py-0.5 z-10">
                 <ProviderIcon
                   src={`/providers/${providerId}.png`}
-                  svgIcon={group.svgIcon}
                   alt={group.name}
                   size={14}
                   fallbackText={(group.name || providerId).slice(0, 2).toUpperCase()}

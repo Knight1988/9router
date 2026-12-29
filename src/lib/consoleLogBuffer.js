@@ -79,13 +79,14 @@ function formatArg(arg) {
   }
 }
 
-function appendLine(line) {
-  state.logs.push(line);
+function appendLine(line, level) {
+  const entry = { line, level };
+  state.logs.push(entry);
   const maxLines = CONSOLE_LOG_CONFIG.maxLines;
   if (state.logs.length > maxLines) {
     state.logs = state.logs.slice(-maxLines);
   }
-  state.pendingLines.push(line);
+  state.pendingLines.push(entry);
   if (state.pendingLines.length >= MAX_BATCH_LINES) {
     if (state.flushTimer) {
       clearTimeout(state.flushTimer);
@@ -113,7 +114,7 @@ export function initConsoleLogCapture() {
     state.originals[level] = console[level];
     console[level] = (...args) => {
       const entry = toEntry(args);
-      appendLine(entry);
+      appendLine(entry.text, level);
       if (level === "error") appendErrorLine(entry);
       state.originals[level](...args);
     };
