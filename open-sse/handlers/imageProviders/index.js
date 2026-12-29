@@ -26,6 +26,7 @@ const ADAPTERS = {
   recraft: createOpenAIAdapter("recraft"),
   "vercel-ai-gateway": createOpenAIAdapter("vercel-ai-gateway"),
   xai: createOpenAIAdapter("xai"),
+  techopenclaw: createOpenAIAdapter("techopenclaw"),
   sensenova: createOpenAIAdapter("sensenova"),
   "sensenova-intl": createOpenAIAdapter("sensenova-intl"),
   gemini,

@@ -147,7 +147,7 @@ describe("hardcoded model lists", () => {
   it("techopenclaw includes the current flagship models", () => {
     const models = getModelsByProviderId("techopenclaw");
     expect(models).toEqual(expect.arrayContaining([
-      { id: "claude-opus-5-ccmax", name: "Claude Opus 5 CCMax" },
+      { id: "claude-haiku-5-5", name: "Claude Haiku 5.5" },
       { id: "grok-4.7", name: "Grok 4.7" },
       { id: "gpt-6-sol", name: "GPT-6 Sol" },
       { id: "gpt-6-luna", name: "GPT-6 Luna" },

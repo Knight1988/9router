@@ -4,6 +4,8 @@ import { getTechopenclawModels, replaceTechopenclawModels } from "@/lib/localDb"
 export const dynamic = "force-dynamic";
 
 const MODEL_LIMIT = 500;
+// Chat models carry no kind; media models are stored with their kind so pickers can filter.
+const MODEL_KINDS = new Set(["llm", "tts", "image", "video"]);
 function normalizeModel(entry) {
   const id = typeof entry === "string" ? entry.trim() : entry?.id;
   if (typeof id !== "string" || !id.trim() || id.includes("/") || id.length > 200) return null;
@@ -13,8 +15,8 @@ function normalizeModel(entry) {
   if (entry.name !== undefined && (typeof entry.name !== "string" || !entry.name.trim())) return null;
   const name = entry.name?.trim() || normalizedId;
   if (name.length > 200) return null;
-  if (entry.kind !== undefined && entry.kind !== "llm") return null;
-  return { id: normalizedId, name };
+  if (entry.kind !== undefined && !MODEL_KINDS.has(entry.kind)) return null;
+  return entry.kind && entry.kind !== "llm" ? { id: normalizedId, name, kind: entry.kind } : { id: normalizedId, name };
 }
 
 // GET /api/providers/techopenclaw/models - stored model list

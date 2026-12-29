@@ -35,7 +35,7 @@ describe("techopenclaw DB catalog", () => {
   it("seeds the shipped catalog only once, then replaces and reads a batch", async () => {
     const seeded = await db.getTechopenclawModels();
     expect(seeded).toEqual(catalog.PROVIDER_MODELS.techopenclaw);
-    expect(seeded.some((m) => m.id === "claude-opus-5-ccmax")).toBe(true);
+    expect(seeded.some((m) => m.id === "claude-haiku-5-5")).toBe(true);
 
     const res = await put([{ id: "model-a", name: "Model A" }, "model-b"]);
     expect(res.status).toBe(200);

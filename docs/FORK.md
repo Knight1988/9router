@@ -53,6 +53,8 @@ Files: `open-sse/config/providers.js`, `src/shared/constants/providers.js`, `src
 
 #### Updating Techopenclaw models
 
+Techopenclaw serves chat, TTS (`/v1/audio/speech`), image (`/v1/images/generations`) and video (`/v1/videos`) through one key. Media endpoints and adapters: `open-sse/config/techopenclawMedia.js`, `open-sse/handlers/{tts,video}Providers/techopenclaw.js`. The catalog source is `https://api.techopenclaw.com/v1/models` (ids) plus `https://techopenclaw.com/api/site` (per-model kind `k`: chat/image/video/voice/embed).
+
 The Techopenclaw model list is seeded from the shipped catalog on first database use, then stored in SQLite. Read the current list with `GET /api/providers/techopenclaw/models`. To replace **the entire list** in one operation, send `PUT /api/providers/techopenclaw/models` with a JSON `models` array:
 
 ```sh
@@ -65,7 +67,7 @@ curl -X PUT 'http://localhost:20128/api/providers/techopenclaw/models' \
   -d '{"models":[{"id":"claude-opus-4-8","name":"Claude Opus 4.8"},{"id":"claude-sonnet-4-6","name":"Claude Sonnet 4.6"}]}'
 ```
 
-Each entry can be a model ID string or an object with `id` and optional `name`. A missing name uses the ID. IDs must be unique, nonempty, at most 200 characters, and contain no `/`; names must be nonempty and at most 200 characters. Up to 500 models are accepted. Invalid or duplicate entries reject the whole request with HTTP 400; `{"models":[]}` intentionally clears the list. The response includes `success`, `count`, and the stored `models`. To append models, first GET the list, add the new entries, then PUT the full list. This is a dashboard API: when dashboard login is enabled, authenticate with a dashboard session; a `/v1` API key does not authorize it. The stored list feeds the provider page, `/api/providers/{connectionId}/models`, and `/v1/models`.
+Each entry can be a model ID string or an object with `id`, optional `name`, and optional `kind` (`llm` default, `tts`, `image`, `video`; media entries must keep their `kind` so TTS/image/video pickers list them). A missing name uses the ID. IDs must be unique, nonempty, at most 200 characters, and contain no `/`; names must be nonempty and at most 200 characters. Up to 500 models are accepted. Invalid or duplicate entries reject the whole request with HTTP 400; `{"models":[]}` intentionally clears the list. The response includes `success`, `count`, and the stored `models`. To append models, first GET the list, add the new entries, then PUT the full list. This is a dashboard API: when dashboard login is enabled, authenticate with a dashboard session; a `/v1` API key does not authorize it. The stored list feeds the provider page, `/api/providers/{connectionId}/models`, and `/v1/models`.
 
 ### 6. Usage tracking
 Cached-tokens column in request details, dedicated **API Key Usage** tab, **Provider Health** tab with 24h / 7d / 30d / 90d filtering and weighted aggregates.
