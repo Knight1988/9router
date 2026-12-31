@@ -398,7 +398,14 @@ async function syncProvider(provider, force) {
   }
   pool.retryAfter.set(provider, Date.now() + (result.unavailable ? SYNC_SCAN_MS : RETRY_DELAY_MS));
   const warning = result.warning || result.error || "Provider returned no models.";
-  if (previous && !result.unsaved) return { ...previous, warning: "Could not sync models. Showing the last saved list." };
+  // A resolver's own warning (e.g. "Zed returned no live models.") is a
+  // deliberate, informative answer — possibly with its own fallback/static
+  // models — and must reach the caller as-is. Only a bare, unexplained
+  // failure (no resolver-supplied warning: a hard HTTP/account error) falls
+  // back to the last saved catalog, since there is nothing else useful to show.
+  if (previous && !result.unsaved && !result.warning) {
+    return { ...previous, warning: "Could not sync models. Showing the last saved list." };
+  }
   return { ...result, warning };
 }
 

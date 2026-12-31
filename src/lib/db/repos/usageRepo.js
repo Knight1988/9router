@@ -11,6 +11,12 @@ function maskApiKey(key) {
   return trimmed.slice(0, 8) + "***" + trimmed.slice(-4);
 }
 
+function apiKeyGroupId(key, apiKeyMap = {}) {
+  if (!key || typeof key !== "string") return "local-no-key";
+  const trimmed = key.trim();
+  return apiKeyMap[trimmed]?.id || trimmed || "local-no-key";
+}
+
 const PENDING_IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 const ERROR_HIGHLIGHT_MS = 10 * 1000;
 const RING_CAP = 50;
@@ -21,6 +27,11 @@ const PERIOD_MS = { "24h": 86400000, "7d": 604800000, "30d": 2592000000, "60d": 
 
 // In-memory state shared across Next.js modules
 if (!global._pendingRequests) global._pendingRequests = { byModel: {}, byAccount: {} };
+if (!global._usageStatsCache) global._usageStatsCache = new Map();
+if (!global._usageStatsInflight) global._usageStatsInflight = new Map();
+if (!global._chartDataCache) global._chartDataCache = new Map();
+if (!global._chartDataInflight) global._chartDataInflight = new Map();
+
 if (!global._lastErrorProvider) global._lastErrorProvider = { provider: "", ts: 0 };
 if (!global._statsEmitter) {
   global._statsEmitter = new EventEmitter();
@@ -37,6 +48,17 @@ const pendingGroups = global._pendingGroups;
 const recentRing = global._recentRing;
 const connCache = global._connectionMapCache;
 const statsEmitTimers = global._statsEmitTimers;
+const usageStatsCache = global._usageStatsCache;
+const usageStatsInflight = global._usageStatsInflight;
+const chartDataCache = global._chartDataCache;
+const chartDataInflight = global._chartDataInflight;
+
+// Invalidate stats/chart caches when new data is written (beta feature)
+global._statsEmitter.on("update", () => {
+  global._usageStatsCache.clear();
+  global._chartDataCache.clear();
+});
+
 
 export const statsEmitter = global._statsEmitter;
 
@@ -347,6 +369,10 @@ export async function saveRequestUsage(entry) {
 
     if (inserted) {
       pushToRing(entry);
+      // Invalidate immediately so the very next read (before the debounced
+      // stats event fires) never sees a stale snapshot from this process.
+      global._usageStatsCache.clear();
+      global._chartDataCache.clear();
       scheduleStatsEvent("update", 250);
     }
   } catch (e) {
@@ -412,6 +438,22 @@ export async function getKeyUsage(period = "7d", keyId = null) {
 }
 
 export async function getUsageStats(period = "all", keyId = null) {
+  const cacheKey = `${period}|${keyId ?? "all"}`;
+  const cached = usageStatsCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return cached.value;
+  if (usageStatsInflight.has(cacheKey)) return usageStatsInflight.get(cacheKey);
+
+  const request = computeUsageStats(period, keyId)
+    .then((value) => {
+      usageStatsCache.set(cacheKey, { value, expiresAt: Date.now() + 1000 });
+      return value;
+    })
+    .finally(() => usageStatsInflight.delete(cacheKey));
+  usageStatsInflight.set(cacheKey, request);
+  return request;
+}
+
+async function computeUsageStats(period = "all", keyId = null) {
   const db = await getAdapter();
 
   const [{ getProviderConnections }, { getApiKeys }, { getProviderNodes }] = await Promise.all([
@@ -568,15 +610,17 @@ export async function getUsageStats(period = "all", keyId = null) {
         const apiKeyMasked = maskApiKey(apiKeyVal);
         const keyName = keyInfo?.name || (apiKeyVal ? (apiKeyMasked || apiKeyVal.slice(0, 8) + "...") : "Local (No API Key)");
         const apiKeyKey = apiKeyMasked || "local-no-key";
-        if (!stats.byApiKey[akKey]) {
-          stats.byApiKey[akKey] = { requests: 0, promptTokens: 0, completionTokens: 0, cachedTokens: 0, cost: 0, rawModel, provider: providerDisplayName, apiKeyMasked, keyName, apiKeyKey, lastUsed: dateKey };
+        const akGroupId = apiKeyGroupId(apiKeyVal, apiKeyMap);
+        const statsKey = `${akGroupId}|${rawModel}|${provider || "unknown"}`;
+        if (!stats.byApiKey[statsKey]) {
+          stats.byApiKey[statsKey] = { requests: 0, promptTokens: 0, completionTokens: 0, cachedTokens: 0, cost: 0, rawModel, provider: providerDisplayName, apiKeyMasked, keyName, apiKeyKey, lastUsed: dateKey };
         }
-        stats.byApiKey[akKey].requests += ak.requests || 0;
-        stats.byApiKey[akKey].promptTokens += ak.promptTokens || 0;
-        stats.byApiKey[akKey].completionTokens += ak.completionTokens || 0;
-        stats.byApiKey[akKey].cachedTokens += ak.cachedTokens || 0;
-        stats.byApiKey[akKey].cost += ak.cost || 0;
-        if (dateKey > (stats.byApiKey[akKey].lastUsed || "")) stats.byApiKey[akKey].lastUsed = dateKey;
+        stats.byApiKey[statsKey].requests += ak.requests || 0;
+        stats.byApiKey[statsKey].promptTokens += ak.promptTokens || 0;
+        stats.byApiKey[statsKey].completionTokens += ak.completionTokens || 0;
+        stats.byApiKey[statsKey].cachedTokens += ak.cachedTokens || 0;
+        stats.byApiKey[statsKey].cost += ak.cost || 0;
+        if (dateKey > (stats.byApiKey[statsKey].lastUsed || "")) stats.byApiKey[statsKey].lastUsed = dateKey;
       }
 
       for (const [epKey, ep] of Object.entries(day.byEndpoint || {})) {
@@ -687,7 +731,8 @@ export async function getUsageStats(period = "all", keyId = null) {
         const apiKeyMasked = maskApiKey(apiKeyVal);
         const keyName = keyInfo?.name || apiKeyMasked || r.apiKey.slice(0, 8) + "...";
         // Filtered reports use the public ID. Preserve legacy buckets otherwise.
-        const akKey = `${selected?.id ?? r.apiKey}|${r.model}|${r.provider || "unknown"}`;
+        const akGroupId = apiKeyGroupId(apiKeyVal, apiKeyMap);
+        const akKey = `${akGroupId}|${r.model}|${r.provider || "unknown"}`;
         if (!stats.byApiKey[akKey]) {
           stats.byApiKey[akKey] = { requests: 0, promptTokens: 0, completionTokens: 0, cachedTokens: 0, cost: 0, rawModel: r.model, provider: providerDisplayName, apiKeyMasked, keyName, apiKeyKey: apiKeyMasked, lastUsed: r.timestamp };
         }
@@ -719,6 +764,20 @@ export async function getUsageStats(period = "all", keyId = null) {
 }
 
 export async function getChartData(period = "7d") {
+  const cached = chartDataCache.get(period);
+  if (cached && cached.expiresAt > Date.now()) return cached.value;
+  if (chartDataInflight.has(period)) return chartDataInflight.get(period);
+  const request = computeChartData(period)
+    .then((value) => {
+      chartDataCache.set(period, { value, expiresAt: Date.now() + 1000 });
+      return value;
+    })
+    .finally(() => chartDataInflight.delete(period));
+  chartDataInflight.set(period, request);
+  return request;
+}
+
+async function computeChartData(period = "7d") {
   const db = await getAdapter();
   const now = Date.now();
 

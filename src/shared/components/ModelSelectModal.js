@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import PropTypes from "prop-types";
 import Modal from "./Modal";
 import ProviderIcon from "./ProviderIcon";
@@ -216,8 +216,14 @@ export default function ModelSelectModal({
         return;
       }
 
-      const live = LIVE_CATALOG_PROVIDERS.includes(providerId) && liveModelsByProvider[providerId];
-      const catalog = live?.length ? live : getModelsByProviderId(providerId);
+      // liveModelsByProvider[providerId] is only present once this provider's
+      // account catalog has actually been fetched. Trust it fully then —
+      // including a genuinely empty array, which means the account has no
+      // models right now and must not resurrect the static bundled list.
+      // Only fall back to the static catalog when we never got live data at all.
+      const liveCatalog = liveModelsByProvider[providerId];
+      const hasLiveCatalog = LIVE_CATALOG_PROVIDERS.includes(providerId) && Array.isArray(liveCatalog);
+      const catalog = hasLiveCatalog ? liveCatalog : getModelsByProviderId(providerId);
       if (providerInfo.passthroughModels) {
         const aliasModels = Object.entries(modelAliases)
           .filter(([, fullModel]) => fullModel.startsWith(`${alias}/`))
@@ -397,11 +403,11 @@ export default function ModelSelectModal({
   }, [combos, parsedQuery, kindFilter, capFilter]);
 
   // Sort models alphabetically, with added models floated to top
-  const sortModels = (models) => {
+  const sortModels = useCallback((models) => {
     const added = models.filter(m => addedModelValues.includes(m.value)).sort((a, b) => a.name.localeCompare(b.name));
     const rest = models.filter(m => !addedModelValues.includes(m.value)).sort((a, b) => a.name.localeCompare(b.name));
     return [...added, ...rest];
-  };
+  }, [addedModelValues]);
 
   // Filter models by search query (supports substring, regex, and negation !token / -token)
   const filteredGroups = useMemo(() => {
@@ -442,7 +448,7 @@ export default function ModelSelectModal({
     });
 
     return filtered;
-  }, [groupedModels, parsedQuery, addedModelValues, allowProviderWildcard]);
+  }, [groupedModels, parsedQuery, allowProviderWildcard, capFilter, getCaps, sortModels]);
 
   // Visible models available for batch actions (excluding placeholders)
   const visibleModels = useMemo(() => {

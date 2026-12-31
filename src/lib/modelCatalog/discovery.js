@@ -349,6 +349,18 @@ const PROVIDER_MODELS_CONFIG = {
     authHeader: "x-api-key",
     parseResponse: (data) => data.data || []
   },
+  experiential: createOpenAIModelsConfig(PROVIDERS.experiential?.validateUrl),
+  infinityrouter: {
+    url: PROVIDERS.infinityrouter?.validateUrl,
+    method: "GET",
+    headers: {
+      "anthropic-version": "2023-06-01",
+      "Content-Type": "application/json"
+    },
+    authHeader: "x-api-key",
+    authPrefix: "",
+    parseResponse: parseOpenAIStyleModels,
+  },
 
   alicode: {
     url: "https://coding.dashscope.aliyuncs.com/v1/models",
@@ -642,6 +654,10 @@ function normalizeCatalog(provider, rows) {
     const model = { id, name: name || id };
     if (m.isFree === true) model.isFree = true;
     if (kind) model.kind = kind;
+    // Preserve the upstream's own display_name alongside the computed name:
+    // some callers (e.g. Anthropic-style gateways like InfinityRouter) read
+    // the raw label directly rather than the normalized one.
+    if (typeof m.display_name === "string" && m.display_name.trim()) model.display_name = m.display_name;
     for (const key of MODEL_FIELDS) {
       const value = m[key];
       if (["string", "number", "boolean"].includes(typeof value)) model[key] = value;
