@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({ connection: null }));
@@ -11,6 +10,16 @@ vi.mock("@/lib/localDb", () => ({
 vi.mock("@/lib/disabledModelsDb", () => ({ getDisabledModels: async () => ({}) }));
 vi.mock("@/models", () => ({
   getProviderConnectionById: async (id) => (id === db.connection?.id ? db.connection : null),
+}));
+// getProviderCatalog() (the shared live-catalog sync path) reads connections
+// straight from the DB repo, bypassing the @/lib/localDb mock above. Mock it
+// too so the route's catalog fetch uses this test's single mocked connection
+// instead of touching a real database.
+vi.mock("@/lib/db/repos/connectionsRepo.js", () => ({
+  getProviderConnections: async () => [db.connection],
+  listCatalogProviders: async () => [],
+  readProviderCatalogs: async () => new Map(),
+  saveProviderCatalog: async () => true,
 }));
 
 const { GET } = await import("../../src/app/api/providers/[id]/models/route.js");
@@ -83,13 +92,10 @@ describe("CodeBuddy dashboard live catalog", () => {
     expect(data.warning).toMatch(/CodeBuddy returned no models/i);
   });
 
-  it("registers both CodeBuddy providers in the shared and provider-page live catalog lists", () => {
+  it("registers both CodeBuddy providers in the shared live catalog list", () => {
+    // The provider detail page now decides live-catalog eligibility generically
+    // via supportsLiveCatalog()/LIVE_CATALOG_PROVIDERS (src/shared/utils/selectableModels.js)
+    // instead of a literal per-provider id list in page.js, so that's what must be checked.
     expect(LIVE_CATALOG_PROVIDERS).toEqual(expect.arrayContaining(["codebuddy-cn", "codebuddy-intl"]));
-    const pageSource = fs.readFileSync(
-      new URL("../../src/app/(dashboard)/dashboard/providers/[id]/page.js", import.meta.url),
-      "utf-8"
-    );
-    expect(pageSource).toContain('"codebuddy-cn"');
-    expect(pageSource).toContain('"codebuddy-intl"');
   });
 });

@@ -95,15 +95,21 @@ describe("provider icons", () => {
 });
 
 describe("authenticated model discovery", () => {
-  const ROUTE = join(
+  // The /models route was refactored to a generic resolver
+  // (isOpenAICompatibleProvider / isAnthropicCompatibleProvider /
+  // supportsLiveCatalog / getProviderCatalog / discoverConnectionModels) that
+  // no longer contains literal per-provider entries. The actual catalog
+  // endpoint mapping now lives in discovery.js's PROVIDER_MODELS_CONFIG, so
+  // that is what must be checked for each batch provider.
+  const DISCOVERY = join(
     dirname(fileURLToPath(import.meta.url)), "..", "..",
-    "src", "app", "api", "providers", "[id]", "models", "route.js"
+    "src", "lib", "modelCatalog", "discovery.js"
   );
-  const source = readFileSync(ROUTE, "utf8");
+  const source = readFileSync(DISCOVERY, "utf8");
 
   it("registers every batch provider in the /models resolver", () => {
-    // Without an entry here the route answers
-    // 400 "Provider X does not support models listing" and live discovery
+    // Without an entry here discoverConnectionModels() answers
+    // 400 "Model listing unavailable for this connection" and live discovery
     // silently fails once a key is saved.
     for (const p of BATCH.map((x) => x.id)) {
       expect(source).toContain(`${p}: createOpenAIModelsConfig(`);

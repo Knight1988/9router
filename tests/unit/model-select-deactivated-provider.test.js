@@ -61,6 +61,9 @@ describe("ModelSelectModal source verification for deactivated providers", () =>
   });
 
   it("fetches /api/providers on modal open", () => {
-    expect(src).toContain('fetch("/api/providers")');
+    // Live catalog models are bundled into the same request now
+    // (?include=models — see src/app/api/providers/route.js), so the modal
+    // no longer issues the bare fetch("/api/providers") call.
+    expect(src).toContain('fetch("/api/providers?include=models"');
   });
 });

@@ -18,17 +18,18 @@ afterEach(async () => {
 async function openPicker(catalogResponse, options = {}) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const connection = { id: "tech-account", provider: "techopenclaw", isActive: true, ...options.connection };
+  // The modal fetches live catalog models bundled into the same
+  // /api/providers?include=models request now (no separate per-connection
+  // models fetch). An Error means "simulate catalog never arriving" —
+  // the provider's key is simply absent from liveModels.
+  const liveModels = catalogResponse instanceof Error ? {} : { techopenclaw: catalogResponse };
   const fetchMock = vi.fn(async (url) => {
     let body = {};
-    if (url === "/api/providers") body = { connections: [connection] };
+    if (url === "/api/providers?include=models") body = { connections: [connection], liveModels };
     if (url === "/api/combos") body = { combos: [] };
     if (url === "/api/provider-nodes") body = { nodes: [] };
     if (url === "/api/models/custom") body = { models: [] };
     if (url === "/api/models/disabled") body = { disabled: options.disabled || {} };
-    if (url === "/api/providers/tech-account/models") {
-      if (catalogResponse instanceof Error) throw catalogResponse;
-      return { ok: true, json: async () => ({ models: catalogResponse }) };
-    }
     return { ok: true, json: async () => body };
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -75,7 +76,7 @@ describe("combo picker account catalog", () => {
     const { fetchMock, onSelect } = await openPicker([{ id: "db-only-model", name: "DB Only Model" }]);
     const button = buttonFor("DB Only Model");
     expect(button, "saved catalog model must be rendered in Add Model").toBeDefined();
-    expect(fetchMock).toHaveBeenCalledWith("/api/providers/tech-account/models", { cache: "no-store" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/providers?include=models", { cache: "no-store" });
     await act(async () => button.props.onClick());
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ value: "techopenclaw/db-only-model" }));
     expect(Boolean(buttonFor("Claude Opus 4.8"))).toBe(false);

@@ -156,7 +156,30 @@ describe("chatCore provider session forwarding", () => {
       fileURLToPath(new URL("../../open-sse/handlers/chatCore.js", import.meta.url)),
       "utf8",
     );
-    const calls = [...source.matchAll(/executor\.execute\(\{([\s\S]*?)\}\)/g)].map((match) => match[1]);
+    // A plain non-greedy regex (`\{([\s\S]*?)\}\)`) stops at the first `})`,
+    // which lands inside a nested conditional spread like
+    // `...(reasoning?.codex && { reasoningScope: reasoning })` well before the
+    // call's real end — so it misses later fields such as clientTool. Extract
+    // each `executor.execute({ ... })` call by counting braces instead.
+    function extractExecuteCalls(src) {
+      const calls = [];
+      const marker = "executor.execute({";
+      let from = 0;
+      while (true) {
+        const start = src.indexOf(marker, from);
+        if (start === -1) break;
+        let depth = 1;
+        let i = start + marker.length;
+        for (; i < src.length && depth > 0; i++) {
+          if (src[i] === "{") depth++;
+          else if (src[i] === "}") depth--;
+        }
+        calls.push(src.slice(start + marker.length, i - 1));
+        from = i;
+      }
+      return calls;
+    }
+    const calls = extractExecuteCalls(source);
 
     expect(calls).toHaveLength(3);
     for (const call of calls) {
@@ -200,7 +223,13 @@ describe("upstream stop sequences", () => {
     expect(result.response.status).toBe(200);
     expect(fetchMock).toHaveBeenCalledOnce();
     const [url, request] = fetchMock.mock.calls[0];
-    if (provider === "opencode-go") expect(url).toBe(TRANSPORTS[0].baseUrl);
+    if (provider === "opencode-go") {
+      // muse-ember ids (curated or via the family-regex fallback) are
+      // Responses-only — that's exactly why they reject "stop" (rejectsStop)
+      // — so they land on the /responses transport, not /chat/completions.
+      const expectedUrl = model.startsWith("muse-ember") ? TRANSPORTS[2].baseUrl : TRANSPORTS[0].baseUrl;
+      expect(url).toBe(expectedUrl);
+    }
     const sent = JSON.parse(request.body);
     expect(sent.messages).toEqual([{ role: "user", content: "say hello" }]);
     if (rejectsStop) expect(sent).not.toHaveProperty("stop");

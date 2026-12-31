@@ -77,12 +77,13 @@ afterEach(() => {
 // Imports must be dynamic so DATA_DIR is set before the DB layer loads.
 const originalDataDir = process.env.DATA_DIR;
 let GET;
+let POST;
 let createProviderConnection;
 
 beforeAll(async () => {
   process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "9router-zed-live-"));
   vi.resetModules();
-  ({ GET } = await import("@/app/api/providers/[id]/models/route.js"));
+  ({ GET, POST } = await import("@/app/api/providers/[id]/models/route.js"));
   ({ createProviderConnection } = await import("@/models/index.js"));
 });
 
@@ -106,6 +107,16 @@ async function seedZed(n) {
 async function getModels(connectionId) {
   const req = new Request(`http://localhost/api/providers/${connectionId}/models`);
   return GET(req, { params: Promise.resolve({ id: connectionId }) });
+}
+
+// The shared provider catalog is cached across connections within the sync
+// window (one account's live fetch serves every connection of that
+// provider), so a test asserting on a specific resolver outcome for THIS
+// connection must force the refresh explicitly — the same action a user
+// takes by clicking "Refresh" in the dashboard.
+async function refreshModels(connectionId) {
+  const req = new Request(`http://localhost/api/providers/${connectionId}/models`, { method: "POST" });
+  return POST(req, { params: Promise.resolve({ id: connectionId }) });
 }
 
 describe("criterion 1+2 — active connection + live catalog → models with metadata", () => {
@@ -140,7 +151,7 @@ describe("criterion 4b — empty catalog → explicit warning", () => {
   it("returns warning instead of silent zero", async () => {
     stub.mode = "empty";
     const conn = await seedZed("m3");
-    const res = await getModels(conn.id);
+    const res = await refreshModels(conn.id);
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.models).toEqual([]);
@@ -152,7 +163,7 @@ describe("criterion 5 — resolver failure → useful warning, no crash", () => 
   it("returns 200 with warning text", async () => {
     stub.mode = "error";
     const conn = await seedZed("m4");
-    const res = await getModels(conn.id);
+    const res = await refreshModels(conn.id);
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.models).toEqual([]);

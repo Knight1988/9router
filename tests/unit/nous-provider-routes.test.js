@@ -39,6 +39,25 @@ vi.mock("@/lib/network/connectionProxy", () => ({
   resolveConnectionProxyConfig: mocks.resolveConnectionProxyConfig,
 }));
 
+// getProviderCatalog() (the shared live-catalog sync path) reads connections
+// straight from the DB repo, bypassing the @/models / @/lib/localDb mocks
+// above. Mock it too so the route's catalog fetch uses this test's single
+// mocked connection instead of touching a real database.
+vi.mock("@/lib/db/repos/connectionsRepo.js", () => ({
+  getProviderConnections: vi.fn(async () => [
+    {
+      id: "nous-connection",
+      provider: "nous",
+      authType: "apikey",
+      apiKey: "portal-key",
+      providerSpecificData: {},
+    },
+  ]),
+  listCatalogProviders: vi.fn(async () => []),
+  readProviderCatalogs: vi.fn(async () => new Map()),
+  saveProviderCatalog: vi.fn(async () => true),
+}));
+
 vi.mock("@/lib/network/proxyTest", () => ({
   testProxyUrl: mocks.testProxyUrl,
 }));
