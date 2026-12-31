@@ -60,6 +60,16 @@ describe("custom-server peer header sanitizing", () => {
     expect(headers["x-9r-via-proxy"]).toBeUndefined();
   });
 
+  it("drops Next.js preview-mode revalidate headers so middleware cannot be skipped", async () => {
+    const headers = await get({
+      "x-prerender-revalidate": "4bd7959d88ca115ae0a0b424ab6bcc9e",
+      "x-prerender-revalidate-if-generated": "1",
+    });
+
+    expect(headers["x-prerender-revalidate"]).toBeUndefined();
+    expect(headers["x-prerender-revalidate-if-generated"]).toBeUndefined();
+  });
+
   it("marks via-proxy and adopts the forwarded IP for a loopback proxy hop", async () => {
     const headers = await get({ "x-forwarded-for": "203.0.113.9, 10.0.0.1" });
 

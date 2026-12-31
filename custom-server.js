@@ -61,6 +61,11 @@ function wrapTrustedPeerHandler(handler) {
     delete req.headers["x-forwarded-for"];
     delete req.headers["x-9r-via-proxy"];
     delete req.headers["x-9r-peer-token"];
+    // Next.js skips dashboard middleware entirely when x-prerender-revalidate matches the
+    // build's previewModeId (shipped in .next/server/preview-props.json). Strip both so
+    // an unauthenticated client can never trigger the on-demand-revalidate fast path.
+    delete req.headers["x-prerender-revalidate"];
+    delete req.headers["x-prerender-revalidate-if-generated"];
     req.headers["x-9r-real-ip"] = ip;
     req.headers["x-9r-peer-token"] = PEER_TOKEN;
     if (viaProxy) req.headers["x-9r-via-proxy"] = "1";

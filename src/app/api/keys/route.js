@@ -3,13 +3,16 @@ import { getApiKeys, createApiKey } from "@/lib/localDb";
 import { getApiKeyPeriodUsage } from "@/lib/db/index.js";
 import { getConsistentMachineId } from "@/shared/utils/machineId";
 import { getSessionUser } from "@/lib/auth/requireRole";
+import { requireRouteAuth } from "@/lib/auth/requireRouteAuth";
 import { keyLimitStatus, validateKeyLimitInput } from "@/shared/utils/keyLimits.js";
 
 export const dynamic = "force-dynamic";
 
 // GET /api/keys - List API keys
-export async function GET() {
+export async function GET(request) {
   try {
+    const auth = await requireRouteAuth(request);
+    if (!auth.ok) return auth.response;
     const session = await getSessionUser();
     const filter = session?.role === "admin" ? null : session?.userId ? { userId: session.userId } : null;
     const keys = await getApiKeys(filter);
@@ -28,6 +31,8 @@ export async function GET() {
 // POST /api/keys - Create new API key
 export async function POST(request) {
   try {
+    const auth = await requireRouteAuth(request);
+    if (!auth.ok) return auth.response;
     const body = await request.json();
     const { name } = body;
 

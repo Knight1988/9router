@@ -47,6 +47,10 @@ vi.mock("open-sse/services/combo.js", () => ({
   resetComboRotation: vi.fn(),
 }));
 
+vi.mock("@/lib/auth/requireRouteAuth", () => ({
+  requireRouteAuth: vi.fn(async () => ({ ok: true, user: null })),
+}));
+
 const { POST }       = await import("@/app/api/combos/route.js");
 const { PUT }        = await import("@/app/api/combos/[id]/route.js");
 const { createCombo, updateCombo, getComboByName, getComboById } = await import("@/lib/localDb.js");

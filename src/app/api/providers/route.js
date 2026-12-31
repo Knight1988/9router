@@ -11,6 +11,7 @@ import {
 import { AI_PROVIDERS, APIKEY_PROVIDERS, FREE_TIER_PROVIDERS, WEB_COOKIE_PROVIDERS, isOpenAICompatibleProvider, isAnthropicCompatibleProvider, isCustomEmbeddingProvider } from "@/shared/constants/providers";
 import { normalizeProviderId, normalizeProviderSpecificData } from "@/lib/providerNormalization";
 import { toProviderConnectionResponse } from "@/lib/providerConnectionResponse";
+import { requireRouteAuth } from "@/lib/auth/requireRouteAuth";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +52,8 @@ async function normalizeProxyPoolId(proxyPoolId) {
 // GET /api/providers - List all connections
 export async function GET(request) {
   try {
+    const auth = await requireRouteAuth(request);
+    if (!auth.ok) return auth.response;
     const connections = await getProviderConnections();
 
     // Build nodeNameMap for compatible providers (id → name)
@@ -95,6 +98,8 @@ export async function GET(request) {
 // POST /api/providers - Create new connection (API Key only, OAuth via separate flow)
 export async function POST(request) {
   try {
+    const auth = await requireRouteAuth(request);
+    if (!auth.ok) return auth.response;
     const body = await request.json();
     const provider = normalizeProviderId(body.provider);
     const { apiKey, name, displayName, priority, globalPriority, defaultModel, testStatus } = body;

@@ -6,6 +6,7 @@ import {
   deleteProviderConnection,
 } from "@/models";
 import { toProviderConnectionResponse, usesAwsCredentialForm } from "@/lib/providerConnectionResponse";
+import { requireRouteAuth } from "@/lib/auth/requireRouteAuth";
 
 function normalizeProxyConfig(body = {}) {
   const hasAnyProxyField =
@@ -76,6 +77,8 @@ function redactSensitiveProviderData(connection) {
 // GET /api/providers/[id] - Get single connection
 export async function GET(request, { params }) {
   try {
+    const auth = await requireRouteAuth(request);
+    if (!auth.ok) return auth.response;
     const { id } = await params;
     const connection = await getProviderConnectionById(id);
 
@@ -93,6 +96,8 @@ export async function GET(request, { params }) {
 // PUT /api/providers/[id] - Update connection
 export async function PUT(request, { params }) {
   try {
+    const auth = await requireRouteAuth(request);
+    if (!auth.ok) return auth.response;
     const { id } = await params;
     const body = await request.json();
     const {
@@ -184,6 +189,8 @@ export async function PUT(request, { params }) {
 // DELETE /api/providers/[id] - Delete connection
 export async function DELETE(request, { params }) {
   try {
+    const auth = await requireRouteAuth(request);
+    if (!auth.ok) return auth.response;
     const { id } = await params;
 
     const deleted = await deleteProviderConnection(id);

@@ -25,6 +25,9 @@ async function setupTestContext(nodeData) {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "9router-compatible-provider-"));
   process.env.DATA_DIR = tempDir;
   vi.resetModules();
+  vi.doMock("@/lib/auth/requireRouteAuth", () => ({
+    requireRouteAuth: vi.fn(async () => ({ ok: true, user: null })),
+  }));
   vi.doMock("next/server", () => ({
     NextResponse: {
       json(body, init = {}) {

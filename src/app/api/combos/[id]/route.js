@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getComboById, updateCombo, deleteCombo, getComboByName, getSettings, updateSettings } from "@/lib/localDb";
+import { requireRouteAuth } from "@/lib/auth/requireRouteAuth";
 import { resetComboRotation } from "open-sse/services/combo.js";
 import { validateComboForSmartRouting } from "@/lib/smartRouting/quotaCheck";
 
@@ -34,6 +35,8 @@ const VALID_NAME_REGEX = /^[a-zA-Z0-9_.\-]+$/;
 // GET /api/combos/[id] - Get combo by ID
 export async function GET(request, { params }) {
   try {
+    const auth = await requireRouteAuth(request);
+    if (!auth.ok) return auth.response;
     const { id } = await params;
     const combo = await getComboById(id);
     
@@ -51,6 +54,8 @@ export async function GET(request, { params }) {
 // PUT /api/combos/[id] - Update combo
 export async function PUT(request, { params }) {
   try {
+    const auth = await requireRouteAuth(request);
+    if (!auth.ok) return auth.response;
     const { id } = await params;
     const body = await request.json();
     
@@ -123,6 +128,8 @@ export async function PUT(request, { params }) {
 // DELETE /api/combos/[id] - Delete combo
 export async function DELETE(request, { params }) {
   try {
+    const auth = await requireRouteAuth(request);
+    if (!auth.ok) return auth.response;
     const { id } = await params;
     const prev = await getComboById(id);
     const success = await deleteCombo(id);
